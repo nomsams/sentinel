@@ -2,8 +2,8 @@
   "source": {
     "provider": "OpenInsider",
     "url": "http://openinsider.com/",
-    "fetchedAt": "2026-11-30T01:35:04.499Z",
-    "lastModified": "Sat, 28 Nov 2026 03:01:03 GMT",
+    "fetchedAt": "2026-11-30T11:00:08.287Z",
+    "lastModified": "Mon, 30 Nov 2026 11:00:05 GMT",
     "updateIntervalMinutes": 30,
     "rowCount": 50
   },
@@ -14,28 +14,6 @@
       "detailLabel": "Industry",
       "roleLabel": "Ins",
       "rows": [
-        {
-          "flags": "4 M",
-          "filingDate": "2026-11-27 18:25:32",
-          "tradeDate": "2026-11-25",
-          "ticker": "DXYZ",
-          "company": "Destiny Tech100 Inc.",
-          "detail": "Closed-End Funds",
-          "role": "3",
-          "tradeType": "P - Purchase",
-          "price": "$24.86",
-          "quantity": "+434,567",
-          "owned": "5,955,193",
-          "ownershipChange": "+8%",
-          "value": "+$10,802,198",
-          "dayReturn": "",
-          "weekReturn": "",
-          "monthReturn": "",
-          "sixMonthReturn": "",
-          "priceValue": 24.86,
-          "quantityValue": 434567,
-          "tradeValue": 10802198
-        },
         {
           "flags": "4 M",
           "filingDate": "2026-11-25 18:36:35",
@@ -233,6 +211,28 @@
           "priceValue": 9.92,
           "quantityValue": 127435,
           "tradeValue": 1264440
+        },
+        {
+          "flags": "4 M",
+          "filingDate": "2026-11-25 08:45:29",
+          "tradeDate": "2026-11-24",
+          "ticker": "VISN",
+          "company": "Vistance Networks, Inc.",
+          "detail": "Radio & Tv Broadcasting & Communications Equipment",
+          "role": "3",
+          "tradeType": "P - Purchase",
+          "price": "$4.09",
+          "quantity": "+300,000",
+          "owned": "2,347,741",
+          "ownershipChange": "+15%",
+          "value": "+$1,226,383",
+          "dayReturn": "",
+          "weekReturn": "",
+          "monthReturn": "",
+          "sixMonthReturn": "",
+          "priceValue": 4.09,
+          "quantityValue": 300000,
+          "tradeValue": 1226383
         }
       ]
     },
