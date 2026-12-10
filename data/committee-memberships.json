@@ -5,11 +5,11 @@
       "https://en.wikipedia.org/wiki/List_of_United_States_House_of_Representatives_committees",
       "https://en.wikipedia.org/wiki/List_of_United_States_Senate_committees"
     ],
-    "fetchedAt": "2026-12-09T18:28:27.511Z",
+    "fetchedAt": "2026-12-10T20:16:29.664Z",
     "congress": 119,
     "committeeCount": 45,
-    "memberCount": 613,
-    "assignmentCount": 1376,
+    "memberCount": 614,
+    "assignmentCount": 1377,
     "updateIntervalHours": 24
   },
   "members": [
@@ -6638,6 +6638,20 @@
         {
           "name": "Ways and Means",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Ways_and_Means",
+          "role": "Member"
+        }
+      ]
+    },
+    {
+      "name": "Kevin Hern",
+      "normalizedName": "kevin hern",
+      "chamber": "senate",
+      "state": "OK",
+      "memberUrl": "https://en.wikipedia.org/wiki/Kevin_Hern",
+      "committees": [
+        {
+          "name": "Health, Education, Labor and Pensions",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Member"
         }
       ]
