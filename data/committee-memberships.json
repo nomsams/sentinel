@@ -5,11 +5,11 @@
       "https://en.wikipedia.org/wiki/List_of_United_States_House_of_Representatives_committees",
       "https://en.wikipedia.org/wiki/List_of_United_States_Senate_committees"
     ],
-    "fetchedAt": "2026-12-14T21:41:25.217Z",
+    "fetchedAt": "2026-12-16T00:46:26.385Z",
     "congress": 119,
     "committeeCount": 45,
     "memberCount": 614,
-    "assignmentCount": 1377,
+    "assignmentCount": 1378,
     "updateIntervalHours": 24
   },
   "members": [
@@ -6652,6 +6652,11 @@
         {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
+          "role": "Member"
+        },
+        {
+          "name": "Indian Affairs (Permanent Select)",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Indian_Affairs",
           "role": "Member"
         }
       ]
