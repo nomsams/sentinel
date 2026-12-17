@@ -2,7 +2,7 @@
   "source": {
     "provider": "OpenInsider",
     "url": "http://openinsider.com/",
-    "fetchedAt": "2026-12-17T03:24:07.256Z",
+    "fetchedAt": "2026-12-17T10:16:53.505Z",
     "lastModified": "Thu, 17 Dec 2026 03:01:04 GMT",
     "updateIntervalMinutes": 30,
     "rowCount": 50
