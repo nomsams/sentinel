@@ -2,8 +2,8 @@
   "source": {
     "provider": "OpenInsider",
     "url": "http://openinsider.com/",
-    "fetchedAt": "2026-12-24T07:41:06.219Z",
-    "lastModified": "Thu, 24 Dec 2026 03:01:05 GMT",
+    "fetchedAt": "2026-12-24T15:24:39.872Z",
+    "lastModified": "Thu, 24 Dec 2026 15:22:03 GMT",
     "updateIntervalMinutes": 30,
     "rowCount": 50
   },
@@ -191,28 +191,6 @@
           "tradeValue": 642195
         },
         {
-          "flags": "2",
-          "filingDate": "2026-12-22 16:30:16",
-          "tradeDate": "2026-09-25",
-          "ticker": "DMRA",
-          "company": "Damora Therapeutics, Inc.",
-          "detail": "Pharmaceutical Preparations",
-          "role": "2",
-          "tradeType": "P - Purchase",
-          "price": "$29.65",
-          "quantity": "+345,833",
-          "owned": "9,558,833",
-          "ownershipChange": "+4%",
-          "value": "+$10,252,865",
-          "dayReturn": "",
-          "weekReturn": "",
-          "monthReturn": "",
-          "sixMonthReturn": "",
-          "priceValue": 29.65,
-          "quantityValue": 345833,
-          "tradeValue": 10252865
-        },
-        {
           "flags": "3 D",
           "filingDate": "2026-12-22 16:18:39",
           "tradeDate": "2026-12-18",
@@ -233,6 +211,28 @@
           "priceValue": 13.94,
           "quantityValue": 32550,
           "tradeValue": 453747
+        },
+        {
+          "flags": "3",
+          "filingDate": "2026-12-21 16:30:04",
+          "tradeDate": "2026-12-17",
+          "ticker": "CRH",
+          "company": "Crh Public Ltd Co",
+          "detail": "Cement, Hydraulic",
+          "role": "3",
+          "tradeType": "P - Purchase",
+          "price": "$86.12",
+          "quantity": "+70,799",
+          "owned": "331,022",
+          "ownershipChange": "+27%",
+          "value": "+$6,097,503",
+          "dayReturn": "",
+          "weekReturn": "",
+          "monthReturn": "",
+          "sixMonthReturn": "",
+          "priceValue": 86.12,
+          "quantityValue": 70799,
+          "tradeValue": 6097503
         }
       ]
     },
