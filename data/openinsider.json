@@ -2,8 +2,8 @@
   "source": {
     "provider": "OpenInsider",
     "url": "http://openinsider.com/",
-    "fetchedAt": "2026-12-25T07:53:34.469Z",
-    "lastModified": "Fri, 25 Dec 2026 03:01:03 GMT",
+    "fetchedAt": "2026-12-25T15:27:47.902Z",
+    "lastModified": "Fri, 25 Dec 2026 15:27:02 GMT",
     "updateIntervalMinutes": 30,
     "rowCount": 50
   },
@@ -603,28 +603,6 @@
           "tradeValue": 37796
         },
         {
-          "flags": "",
-          "filingDate": "2026-12-23 17:00:12",
-          "tradeDate": "2026-11-25",
-          "ticker": "DKI",
-          "company": "Darkiris Inc.",
-          "detail": "Hong Zhifang",
-          "role": "CEO",
-          "tradeType": "P - Purchase",
-          "price": "$1.20",
-          "quantity": "+420,000",
-          "owned": "421,786",
-          "ownershipChange": ">999%",
-          "value": "+$504,000",
-          "dayReturn": "",
-          "weekReturn": "",
-          "monthReturn": "",
-          "sixMonthReturn": "",
-          "priceValue": 1.2,
-          "quantityValue": 420000,
-          "tradeValue": 504000
-        },
-        {
           "flags": "M",
           "filingDate": "2026-12-23 16:28:02",
           "tradeDate": "2026-12-21",
@@ -689,6 +667,28 @@
           "priceValue": 0.06,
           "quantityValue": 2851711,
           "tradeValue": 157700
+        },
+        {
+          "flags": "",
+          "filingDate": "2026-12-23 14:30:07",
+          "tradeDate": "2026-12-10",
+          "ticker": "RCT",
+          "company": "Redcloud Holdings Plc",
+          "detail": "Kunz Hans Rudolf",
+          "role": "Dir",
+          "tradeType": "P - Purchase",
+          "price": "$3.50",
+          "quantity": "+13,682",
+          "owned": "88,935",
+          "ownershipChange": "+18%",
+          "value": "+$47,887",
+          "dayReturn": "",
+          "weekReturn": "",
+          "monthReturn": "",
+          "sixMonthReturn": "",
+          "priceValue": 3.5,
+          "quantityValue": 13682,
+          "tradeValue": 47887
         }
       ]
     },
