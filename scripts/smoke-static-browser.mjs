@@ -23,8 +23,8 @@ try {
   page.on("requestfailed", request => failedRequests.push(`${request.url()}: ${request.failure()?.errorText || "failed"}`));
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => {
-    const legacy = [...document.querySelectorAll('[data-live-job]:not([data-live-job="macro"]) [data-job-status]')];
-    return document.querySelectorAll("[data-live-job] [data-job-status]").length === 4
+    const legacy = [...document.querySelectorAll('[data-live-job]:not([data-live-job="macro"]):not([data-live-job="crypto"]) [data-job-status]')];
+    return document.querySelectorAll("[data-live-job] [data-job-status]").length === 5
       && legacy.length === 3 && legacy.every(node => node.textContent === "SAVED");
   }, null, { timeout: 20000 });
   try {
@@ -85,13 +85,14 @@ try {
       messages: [...document.querySelectorAll("[data-live-job] [data-job-message]")].map(node => node.textContent),
       categoryRefreshButtons: document.querySelectorAll("[data-insider-refresh]").length,
       macroCard: Boolean(document.querySelector(".macro-card")),
+      cryptoCards: document.querySelectorAll(".crypto-card").length,
       refreshSelectors: document.querySelectorAll("[data-refresh-source]").length,
       refreshOnlyButtons: document.querySelectorAll("[data-refresh-only]").length,
       autoRefreshToggle: Boolean(document.getElementById("autoRefreshToggle")),
       sectionGuides: document.querySelectorAll(".section-guide").length,
       guideSources: document.querySelectorAll(".guide-source").length,
       macroExplainers: document.querySelectorAll(".macro-explainer").length,
-      macroSourceButtons: document.querySelectorAll(".macro-source-button").length,
+      macroSourceButtons: document.querySelectorAll(".macro-card .macro-source-button").length,
       macroProviderLinks: document.querySelectorAll("a.macro-provider").length,
       macroCreditPanel: Boolean(document.querySelector(".macro-panel.credit")),
       transmissionMap: Boolean(document.querySelector(".transmission-card")),
@@ -110,7 +111,8 @@ try {
   if (errors.length) throw new Error(`Browser page errors: ${errors.join(" | ")}`);
   if (result.categoryRefreshButtons !== 5) throw new Error(`Expected 5 per-category OpenInsider refresh buttons, found ${result.categoryRefreshButtons}.`);
   if (!result.macroCard) throw new Error("The rates and macro category did not render.");
-  if (result.refreshSelectors !== 5 || result.refreshOnlyButtons !== 5 || !result.autoRefreshToggle) throw new Error(`Selective refresh controls are incomplete: ${JSON.stringify(result)}`);
+  if (result.cryptoCards !== 1) throw new Error(`Expected one crypto board, found ${result.cryptoCards}.`);
+  if (result.refreshSelectors !== 6 || result.refreshOnlyButtons !== 6 || !result.autoRefreshToggle) throw new Error(`Selective refresh controls are incomplete: ${JSON.stringify(result)}`);
   if (result.sectionGuides < 3 || result.guideSources < 3 || result.macroExplainers !== 8 || result.macroSourceButtons < 8 || result.macroProviderLinks < 2 || !result.macroCreditPanel || !result.transmissionMap || result.transmissionChains !== 4) throw new Error(`Interpretation and source UI is incomplete: ${JSON.stringify(result)}`);
   if (!result.sidebarCanScroll || !result.dashboardCanScroll) throw new Error(`A primary scroll region is blocked: ${JSON.stringify(result)}`);
   if (result.bodyWidth > result.viewportWidth) throw new Error(`The static page overflows horizontally: ${JSON.stringify(result)}`);

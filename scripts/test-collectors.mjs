@@ -10,6 +10,7 @@ import { collectTrades, normalizeTrade } from "./fetch-capitol-trades.mjs";
 import { extractMembers } from "./fetch-committee-memberships.mjs";
 import { fetchTreasury } from "./fetch-rates.mjs";
 import { SOURCES, updateSource } from "./update-data.mjs";
+import "../crypto-collectors.js";
 
 const dataDirectory = resolve(fileURLToPath(new URL("../data", import.meta.url)));
 const fast = { baseDelayMs: 5, timeoutMs: 300 };
@@ -122,6 +123,108 @@ test("combines two years of Treasury data in early January", async () => {
   const { body } = await fetchTreasury(new Date("2027-01-04T12:00:00Z"), load);
   assert.equal(body.match(/<entry>/g).length, 45);
   assert(body.endsWith("<entry>2026-249</entry><entry>2027-0</entry></feed>"));
+});
+
+function cryptoResponses() {
+  const day = 86400;
+  const start = 1767225600;
+  const coin = (index, overrides = {}) => ({
+    id: `coin-${index}`, symbol: `c${index}`, name: `Coin ${index}`, current_price: 10 + index, market_cap: 1e9 - index, total_volume: 1e6, market_cap_rank: index,
+    price_change_percentage_1h_in_currency: 0.1, price_change_percentage_24h_in_currency: index % 2 ? 2 : -2, price_change_percentage_7d_in_currency: 5,
+    sparkline_in_7d: { price: Array.from({ length: 168 }, (_, point) => point) }, ...overrides
+  });
+  const stablecoin = coin(20, { current_price: 1, price_change_percentage_24h_in_currency: 0.01, price_change_percentage_7d_in_currency: 0 });
+  return {
+    "api.coingecko.com/api/v3/coins": [...Array.from({ length: 19 }, (_, index) => coin(index + 1)), stablecoin],
+    "api.coinpaprika.com/v1/tickers": Array.from({ length: 20 }, (_, index) => ({
+      id: `p-${index}`, symbol: `P${index}`, name: `Paprika ${index}`, rank: index + 1,
+      quotes: { USD: { price: 5, market_cap: 1e9, volume_24h: 1, percent_change_1h: 0, percent_change_24h: 3, percent_change_7d: 3 } }
+    })),
+    "api.coinpaprika.com/v1/global": { market_cap_usd: 2e12, volume_24h_usd: 1e11, market_cap_change_24h: 1.5, bitcoin_dominance_percentage: 52 },
+    "api.coingecko.com/api/v3/global": { data: { total_market_cap: { usd: 2e12 }, total_volume: { usd: 1e11 }, market_cap_percentage: { btc: 53, eth: 11 }, market_cap_change_percentage_24h_usd: -9 } },
+    "fapi.binance.com": { lastFundingRate: "0.00010000" },
+    "api.bybit.com": { result: { list: [{ fundingRate: "0.0002", fundingIntervalHour: "4" }] } },
+    "www.okx.com": { data: [{ fundingRate: "-0.0001", fundingTime: "0", nextFundingTime: "28800000" }] },
+    "mempool.space": { fastestFee: 4, hourFee: 2 },
+    "blockstream.info": { 1: 3.5, 6: 1.5 },
+    "api.exchange.coinbase.com": Array.from({ length: 40 }, (_, index) => [start + (39 - index) * day, 1, 1, 1, 139 - index, 1]),
+    "api.kraken.com": { error: [], result: { last: 1, XXBTZUSD: Array.from({ length: 40 }, (_, index) => [start + index * day, "1", "1", "1", "200", "1", "1", 1]) } },
+    "api.alternative.me": { data: Array.from({ length: 40 }, (_, index) => ({ value: String(50 - index), value_classification: "Neutral", timestamp: String(start + (39 - index) * day) })) },
+    "stablecoins.llama.fi": { peggedAssets: [
+      { symbol: "USDT", pegType: "peggedUSD", price: 0.5, circulating: { peggedUSD: 100 }, circulatingPrevDay: { peggedUSD: 100 }, circulatingPrevWeek: { peggedUSD: 80 }, circulatingPrevMonth: { peggedUSD: 200 } },
+      { symbol: "EURC", pegType: "peggedEUR", price: 2, circulating: { peggedEUR: 10 }, circulatingPrevDay: { peggedEUR: 10 }, circulatingPrevWeek: { peggedEUR: 10 }, circulatingPrevMonth: { peggedEUR: 20 } }
+    ] },
+    "api.llama.fi/v2": Array.from({ length: 40 }, (_, index) => ({ date: start + index * day, tvl: 100 + index }))
+  };
+}
+
+function mockCryptoFeeds(t) {
+  const responses = cryptoResponses();
+  const state = { blocked: [], requested: [] };
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async url => {
+    state.requested.push(url);
+    if (state.blocked.some(part => url.includes(part))) return { ok: false, status: 429 };
+    const key = Object.keys(responses).find(part => url.includes(part));
+    assert(key, `Unexpected crypto request: ${url}`);
+    return { ok: true, json: async () => responses[key] };
+  };
+  return state;
+}
+
+const collectCrypto = (previous, options) => globalThis.SentinelCrypto.collect(previous, () => {}, options);
+
+test("reads every crypto feed and leaves stablecoins out of breadth", async t => {
+  mockCryptoFeeds(t);
+  const { feeds, breadth, source } = await collectCrypto(null);
+  assert.deepEqual([source.liveCount, source.failures.length], [8, 0]);
+  assert.deepEqual(breadth, { rising: 10, total: 19 });
+  assert.equal(feeds.coins.data[0].trend.length, 42);
+  assert.deepEqual([feeds.coins.data[0].trend[0], feeds.coins.data[0].trend.at(-1)], [0, 167]);
+  assert.deepEqual([feeds.sentiment.data.value, feeds.sentiment.data.week, feeds.sentiment.data.month], [50, 43, 20]);
+  assert.deepEqual([feeds.history.data[0].y, feeds.history.data.at(-1).y], [100, 139]);
+  assert.equal(feeds.stablecoins.data.supply, 120);
+  assert.equal(Math.round(feeds.stablecoins.data.change7d), 20);
+  assert.equal(Math.round(feeds.stablecoins.data.change30d), -50);
+  assert.equal(feeds.funding.data.annualPercent.toFixed(2), "10.95");
+  assert.equal(feeds.tvl.data.change7d.toFixed(2), "5.30");
+});
+
+test("switches to backup crypto providers when the first ones fail", async t => {
+  const state = mockCryptoFeeds(t);
+  state.blocked = ["coingecko.com/api/v3/coins", "coinpaprika.com/v1/global", "binance", "mempool", "coinbase"];
+  let { feeds } = await collectCrypto(null);
+  assert.deepEqual([feeds.coins, feeds.global, feeds.funding, feeds.fees, feeds.history].map(feed => feed.provider), ["CoinPaprika", "CoinGecko", "Bybit", "Blockstream", "Kraken"]);
+  assert.equal(feeds.global.data.change24h, null, "CoinGecko's unreliable total change must not be shown");
+  assert.equal(feeds.funding.data.intervalHours, 4);
+  state.blocked.push("bybit");
+  ({ feeds } = await collectCrypto(null));
+  assert.deepEqual([feeds.funding.provider, feeds.funding.data.intervalHours, feeds.funding.data.ratePercent], ["OKX", 8, -0.01]);
+});
+
+test("keeps the last good crypto values and dates them", async t => {
+  const state = mockCryptoFeeds(t);
+  const now = Date.parse("2026-12-30T12:00:00Z");
+  const minutes = count => now + count * 60000;
+  const first = await collectCrypto(null, { now });
+
+  state.requested = [];
+  state.blocked = ["coingecko"];
+  const brief = await collectCrypto(first, { now: minutes(2) });
+  assert.deepEqual([brief.feeds.coins.status, brief.feeds.coins.provider, brief.feeds.coins.updatedAt], ["saved", "CoinGecko", first.feeds.coins.updatedAt]);
+  assert.deepEqual(brief.source.failures.map(item => item.key), ["coins"]);
+  assert(!state.requested.some(url => /llama|alternative|coinbase/.test(url)), "Hourly feeds must not be requested every two minutes");
+
+  const longer = await collectCrypto(brief, { now: minutes(12) });
+  assert.deepEqual([longer.feeds.coins.status, longer.feeds.coins.provider], ["live", "CoinPaprika"]);
+
+  state.requested = [];
+  await collectCrypto(first, { now: minutes(2), force: true });
+  assert(state.requested.some(url => url.includes("alternative")), "A manual refresh must request every feed");
+
+  state.blocked = [""];
+  await assert.rejects(collectCrypto(first, { now: minutes(90) }), /No crypto feed could be reached/);
 });
 
 test("a failed source keeps its snapshot and only becomes stale past its limit", async t => {

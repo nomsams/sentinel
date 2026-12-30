@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --check server.mjs && node --check browser-collectors.js && node --check macro-collectors.js && node --check scripts/static-test-server.mjs && node --check scripts/smoke-static-browser.mjs && node --check scripts/smoke-live-browser.mjs && node scripts/check-inline-html.mjs && node scripts/validate-data.mjs && node --test scripts/test-collectors.mjs && node scripts/smoke-server.mjs",
+    "test": "node --check server.mjs && node --check browser-collectors.js && node --check macro-collectors.js && node --check crypto-collectors.js && node --check scripts/static-test-server.mjs && node --check scripts/smoke-static-browser.mjs && node --check scripts/smoke-live-browser.mjs && node scripts/check-inline-html.mjs && node scripts/validate-data.mjs && node --test scripts/test-collectors.mjs && node scripts/smoke-server.mjs",
     "refresh": "node scripts/update-data.mjs",
     "refresh:openinsider": "node scripts/fetch-openinsider.mjs",
     "refresh:capitol": "node scripts/fetch-capitol-trades.mjs",

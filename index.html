@@ -430,6 +430,29 @@
     .macro-signal.watch { border-left-color: var(--warning); }
     .macro-signal.danger { border-left-color: var(--error); }
     .macro-regime { padding: 10px 12px; color: var(--text); background: linear-gradient(90deg, var(--accent-glow), transparent); border: 1px solid var(--border); border-radius: 6px; font: 800 11px/1.4 var(--font-mono); text-transform: uppercase; }
+    .crypto-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .crypto-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .crypto-chart { position: relative; height: 190px; }
+    .crypto-chart-empty { padding-top: 70px; color: var(--text-muted); font: 10px/1.5 var(--font-mono); text-align: center; }
+    .crypto-table { min-width: 860px; }
+    .trade-table.crypto-table th:nth-child(n) { width: auto; }
+    .trade-table.crypto-table th:nth-child(1) { width: 56px; }
+    .trade-table.crypto-table th:nth-child(2) { width: 200px; }
+    .trade-table.crypto-table th:nth-child(9) { width: 150px; }
+    .crypto-table th:nth-child(n+3):nth-child(-n+8) .trade-sort-button { justify-content: flex-end; }
+    .crypto-table th:nth-child(n+3):nth-child(-n+8) .trade-sort-arrow { margin-left: 6px; }
+    .crypto-table td:nth-child(n+3):nth-child(-n+8) { text-align: right; }
+    .crypto-table th > span { display: block; padding: 10px 9px; font-size: 9px; letter-spacing: .5px; text-transform: uppercase; }
+    .data-toolbar .chart-rating { margin-top: 0; }
+    .trade-table.crypto-table td.positive { color: var(--success); }
+    .trade-table.crypto-table td.negative { color: var(--error); }
+    .crypto-coin { color: var(--text); font-family: var(--font-ui); font-weight: 700; text-decoration: none; }
+    .crypto-coin:hover, .crypto-coin:focus { color: var(--accent); text-decoration: underline; }
+    .crypto-symbol { margin-left: 6px; color: var(--text-muted); font-size: 9px; }
+    .crypto-trend { display: block; width: 100%; height: 26px; }
+    .crypto-trend polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .crypto-toggle { display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .crypto-toggle input { min-width: 0; width: 13px; height: 13px; accent-color: var(--accent); }
     .macro-empty { grid-column: 1 / -1; padding: 24px; color: var(--text-muted); background: var(--bg); border: 1px dashed var(--border); border-radius: 7px; font: 10px/1.6 var(--font-mono); text-align: center; }
     [data-theme="light"] .macro-hover { color: #fff; background: rgba(20,20,22,.98); }
 
@@ -439,6 +462,8 @@
       .insider-hover-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .macro-panel.curves, .macro-panel.stance, .macro-panel.stress, .macro-panel.fx, .macro-panel.pulse, .macro-panel.credit { grid-column: span 12; }
       .transmission-indicators, .transmission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .crypto-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .crypto-charts { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {
       header { padding: 0 10px; }
@@ -460,6 +485,7 @@
       .summary-trade-row { grid-template-columns: 78px minmax(0, 1fr) 80px; }
       .summary-trade-row > :last-child { grid-column: 2 / -1; }
       .macro-policy-grid, .macro-real-grid { grid-template-columns: 1fr; }
+      .data-toolbar .crypto-toggle input { width: 13px; }
       .macro-curve-row { grid-template-columns: 62px repeat(4, minmax(52px, 1fr)); min-width: 360px; }
       .macro-curve-table { overflow-x: auto; }
       .macro-metric-value { font-size: 17px; }
@@ -570,7 +596,7 @@
       <div class="refresh-master">
         <div class="refresh-master-copy">
           <div class="refresh-master-title">Automatic refresh</div>
-          <div class="refresh-master-status" id="autoRefreshStatus">Market 60 sec · rates 15 min</div>
+          <div class="refresh-master-status" id="autoRefreshStatus">Market 60 sec · crypto 2 min · rates 15 min</div>
         </div>
         <div class="switch on" id="autoRefreshToggle" role="switch" aria-checked="true" tabindex="0" title="Turn scheduled refresh on or off"></div>
       </div>
@@ -578,6 +604,7 @@
       <div class="refresh-selector" aria-label="Choose data sources to refresh">
         <div class="refresh-selector-header"><span>Refresh selection</span><div class="refresh-selector-actions"><button type="button" data-selection-action="all">All</button><button type="button" data-selection-action="none">None</button></div></div>
         <div class="refresh-source-option"><input type="checkbox" data-refresh-source="market" checked aria-label="Select market feeds"><span class="refresh-source-copy"><span class="refresh-source-name">Market feeds</span><span class="refresh-source-detail">Futures, sentiment and equity map</span></span><button class="refresh-one" type="button" data-refresh-only="market">Run</button></div>
+        <div class="refresh-source-option"><input type="checkbox" data-refresh-source="crypto" checked aria-label="Select crypto"><span class="refresh-source-copy"><span class="refresh-source-name">Crypto</span><span class="refresh-source-detail">Prices, sentiment, funding and flows</span></span><button class="refresh-one" type="button" data-refresh-only="crypto">Run</button></div>
         <div class="refresh-source-option"><input type="checkbox" data-refresh-source="macro" checked aria-label="Select rates and macro"><span class="refresh-source-copy"><span class="refresh-source-name">Rates &amp; macro</span><span class="refresh-source-detail">US, euro area and Sweden</span></span><button class="refresh-one" type="button" data-refresh-only="macro">Run</button></div>
         <div class="refresh-source-option"><input type="checkbox" data-refresh-source="openinsider" aria-label="Select corporate insider filings"><span class="refresh-source-copy"><span class="refresh-source-name">Corporate insiders</span><span class="refresh-source-detail">SEC Form 4 / OpenInsider lists</span></span><button class="refresh-one" type="button" data-refresh-only="openinsider">Run</button></div>
         <div class="refresh-source-option"><input type="checkbox" data-refresh-source="capitol" aria-label="Select recent Congress trades"><span class="refresh-source-copy"><span class="refresh-source-name">Recent Congress trades</span><span class="refresh-source-detail">90-day buy and sell disclosures only</span></span><button class="refresh-one" type="button" data-refresh-only="capitol">Run</button></div>
@@ -601,6 +628,11 @@
           <div class="live-job-heading"><span>Committees</span><span class="live-job-status" data-job-status>Waiting</span></div>
           <div class="live-job-track"><div class="live-job-bar" data-job-bar></div></div>
           <div class="live-job-message" data-job-message>Ready to refresh House and Senate rosters.</div>
+        </div>
+        <div class="live-job-row" data-live-job="crypto">
+          <div class="live-job-heading"><span>Crypto</span><span class="live-job-status" data-job-status>Waiting</span></div>
+          <div class="live-job-track"><div class="live-job-bar" data-job-bar></div></div>
+          <div class="live-job-message" data-job-message>Crypto feeds refresh independently in this browser.</div>
         </div>
         <div class="live-job-row" data-live-job="macro">
           <div class="live-job-heading"><span>Rates &amp; Macro</span><span class="live-job-status" data-job-status>Waiting</span></div>
@@ -632,6 +664,7 @@
         <span style="color:var(--accent)">> Futures Performance Heatmap</span><br>
         <span style="color:var(--warning)">> SEC Form 4 Insider Activity</span><br>
         <span style="color:#bf5af2">> Congressional Trades & Committees</span><br>
+        <span style="color:var(--accent)">> Crypto Prices, Sentiment & Flows</span><br>
         <span style="color:var(--accent)">> US / EU / Sweden Rates & Macro</span><br>
         <span style="color:var(--success)">> Top 500 Market Map</span>
       </div>
@@ -664,6 +697,7 @@
 
 <script src="./browser-collectors.js"></script>
 <script src="./macro-collectors.js"></script>
+<script src="./crypto-collectors.js"></script>
 <script>
 /**
  * MARKET SENTINEL v5.0 - LIVE MARKET TELEMETRY
@@ -820,6 +854,17 @@ const SECTION_GUIDES = {
       "Large boxes can dominate index returns, so compare their direction with the rest of the map."
     ],
     chain: ["Leadership narrows", "Index depends on fewer firms", "Single-stock influence ↑", "Diversification benefit ↓"]
+  },
+  crypto: {
+    source: "https://www.coingecko.com/",
+    sourceLabel: "CoinGecko",
+    summary: "Crypto trades around the clock and reacts quickly to liquidity, so it can show a change in risk appetite while stock markets are closed.",
+    points: [
+      "Funding is what buyers of leveraged Bitcoin contracts pay sellers. Around 0.01% per 8 hours is normal; much higher means crowded bullish bets, and below zero means crowded bearish ones.",
+      "Growing stablecoin supply means more dollars parked inside crypto. DeFi locked value is measured in dollars, so it also falls when coin prices fall.",
+      "Rising Bitcoin dominance usually means money is leaving smaller, riskier coins. Check it against how many coins are rising."
+    ],
+    chain: ["Liquidity tightens", "Leverage unwinds", "Small coins fall most", "Bitcoin dominance ↑"]
   },
   macro: {
     source: "https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/retrieving-interest-rates-and-exchange-rates-via-api/",
@@ -1301,7 +1346,8 @@ class ChartEngine {
       if(d.y < minY) minY = d.y; if(d.y > maxY) maxY = d.y;
     });
     const yRange = (maxY - minY) || 1;
-    this.bounds = { minX, maxX, minY: minY - (yRange * 0.1), maxY: maxY + (yRange * 0.1) };
+    const paddedMin = minY - (yRange * 0.1);
+    this.bounds = { minX, maxX, minY: minY >= 0 ? Math.max(0, paddedMin) : paddedMin, maxY: maxY + (yRange * 0.1) };
   }
 
   bindEvents() {
@@ -1367,6 +1413,7 @@ class ChartEngine {
 
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(new Date(minX).toLocaleDateString(undefined, {month:'short', year:'2-digit'}), this.pad.left, this.height - this.pad.bottom + 8);
+    ctx.textAlign = 'right';
     ctx.fillText(new Date(maxX).toLocaleDateString(undefined, {month:'short', year:'2-digit'}), this.width - this.pad.right, this.height - this.pad.bottom + 8);
 
     ctx.beginPath(); ctx.strokeStyle = this.color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -1402,10 +1449,12 @@ class ChartEngine {
 const State = {
   rawJSON: null,
   macroData: null,
+  cryptoData: null,
+  cryptoView: { sortKey: "rank", direction: "asc", query: "", showPegged: false, scrollTop: 0 },
   uiEngines: [],
   refreshInFlight: false,
   autoRefreshEnabled: true,
-  refreshSelection: new Set(["market", "macro"]),
+  refreshSelection: new Set(["market", "crypto", "macro"]),
   liveSourcePromises: new Map(),
   liveJobMessages: new Map()
 };
@@ -1421,19 +1470,23 @@ const sentinel = {
       .catch(error => this.log(`[SNAPSHOTS] ${error.message}`, "WARN"))
       .finally(() => this.executePipeline({ silent: true }).then(() => this.restoreOrRefreshLiveSources()));
     this.initializeMacroData();
+    this.initializeCryptoData();
     this.autoRefreshTimer = window.setInterval(() => {
       if (State.autoRefreshEnabled && !document.hidden && !State.refreshInFlight && State.liveSourcePromises.size === 0) this.executePipeline({ silent: true });
     }, 60000);
     this.macroRefreshTimer = window.setInterval(() => {
       if (State.autoRefreshEnabled && !document.hidden && !State.liveSourcePromises.has("macro")) this.refreshMacroData({ silent: true }).catch(() => {});
     }, 15 * 60 * 1000);
+    this.cryptoRefreshTimer = window.setInterval(() => {
+      if (State.autoRefreshEnabled && !document.hidden) this.refreshCryptoData({ silent: true }).catch(() => {});
+    }, 2 * 60 * 1000);
   },
 
   loadRefreshPreferences() {
     try {
       State.autoRefreshEnabled = localStorage.getItem("sentinel-auto-refresh") !== "off";
       const savedSelection = JSON.parse(localStorage.getItem("sentinel-refresh-selection") || "null");
-      if (Array.isArray(savedSelection)) State.refreshSelection = new Set(savedSelection.filter(source => ["market", "macro", "openinsider", "capitol", "committees"].includes(source)));
+      if (Array.isArray(savedSelection)) State.refreshSelection = new Set(savedSelection.filter(source => ["market", "crypto", "macro", "openinsider", "capitol", "committees"].includes(source)));
     } catch {}
     document.querySelectorAll('[data-refresh-source]').forEach(input => { input.checked = State.refreshSelection.has(input.dataset.refreshSource); });
     this.updateAutoRefreshUI();
@@ -1445,7 +1498,7 @@ const sentinel = {
     if (!toggle || !status) return;
     toggle.classList.toggle('on', State.autoRefreshEnabled);
     toggle.setAttribute('aria-checked', String(State.autoRefreshEnabled));
-    status.textContent = State.autoRefreshEnabled ? "On · market 60 sec · rates 15 min" : "Off · manual refresh only";
+    status.textContent = State.autoRefreshEnabled ? "On · market 60 sec · crypto 2 min · rates 15 min" : "Off · manual refresh only";
   },
 
   setAutoRefresh(enabled) {
@@ -1602,7 +1655,7 @@ const sentinel = {
 
   syncLiveSourceButtons() {
     this.setLiveSourceButtons("market", State.refreshInFlight);
-    ["openinsider", "capitol", "committees", "macro"].forEach(source => {
+    ["openinsider", "capitol", "committees", "crypto", "macro"].forEach(source => {
       const active = [...State.liveSourcePromises.keys()].some(key => key === source || key.startsWith(`${source}:`));
       this.setLiveSourceButtons(source, active);
     });
@@ -1613,6 +1666,7 @@ const sentinel = {
     if (source === "capitol") return State.rawJSON?.congressional?.source?.fetchedAt;
     if (source === "committees") return State.rawJSON?.committees?.source?.fetchedAt;
     if (source === "macro") return State.macroData?.source?.fetchedAt;
+    if (source === "crypto") return State.cryptoData?.source?.fetchedAt;
     return null;
   },
 
@@ -1675,6 +1729,64 @@ const sentinel = {
       }
     })();
     State.liveSourcePromises.set("macro", task);
+    return task;
+  },
+
+  async initializeCryptoData() {
+    try {
+      const saved = globalThis.SentinelBrowser?.store ? await globalThis.SentinelBrowser.store.get("crypto") : null;
+      if (saved?.source?.fetchedAt && saved.feeds && !State.cryptoData) {
+        this.applyCryptoData(saved);
+        this.updateLiveJobUI("crypto", {
+          status: "cached", stage: "browser cache", percent: 100,
+          message: `Saved crypto data dated ${new Date(saved.source.fetchedAt).toLocaleString()}.`
+        });
+      }
+    } catch (error) {
+      this.log(`[CRYPTO CACHE] ${error.message}`, "WARN");
+    }
+    if (!State.autoRefreshEnabled) {
+      if (!State.cryptoData) this.updateLiveJobUI("crypto", { status: "waiting", percent: 0, message: "Automatic refresh is off. Use Run or Refresh crypto when wanted." });
+      return;
+    }
+    this.refreshCryptoData({ silent: true }).catch(error => this.log(`[CRYPTO] ${error.message}`, "WARN"));
+  },
+
+  applyCryptoData(payload) {
+    State.cryptoData = payload;
+    if (!State.rawJSON) return;
+    State.rawJSON.crypto = payload;
+    // Only this board is redrawn, so a two-minute refresh does not disturb the rest of the page.
+    if (document.querySelector('.crypto-card')) this.renderCryptoBoard(document.getElementById('dashboardGrid'), payload);
+    else this.renderDashboard(State.rawJSON);
+  },
+
+  refreshCryptoData({ silent = false } = {}) {
+    if (State.liveSourcePromises.has("crypto")) return State.liveSourcePromises.get("crypto");
+    if (!globalThis.SentinelCrypto) return Promise.reject(new Error("The crypto collector module did not load."));
+    this.setLiveSourceButtons("crypto", true);
+    if (!silent) document.getElementById('logsDrawer').classList.remove('collapsed');
+    const task = (async () => {
+      try {
+        const payload = await globalThis.SentinelCrypto.collect(State.cryptoData, (...args) => this.browserProgress("crypto", null, ...args), { force: !silent });
+        State.liveSourcePromises.delete("crypto");
+        this.applyCryptoData(payload);
+        const failed = payload.source.failures;
+        this.updateLiveJobUI("crypto", {
+          status: "completed", stage: "saved", percent: 100,
+          message: failed.length ? `Crypto updated, except: ${failed.map(item => item.label).join(", ")}.` : "Every crypto feed updated live."
+        });
+        return payload;
+      } catch (error) {
+        const message = State.cryptoData ? `Crypto refresh failed; saved values remain visible. ${error.message}` : `Crypto refresh failed. ${error.message}`;
+        this.updateLiveJobUI("crypto", { status: "failed", stage: "failed", percent: 0, message });
+        throw new Error(message);
+      } finally {
+        State.liveSourcePromises.delete("crypto");
+        this.setLiveSourceButtons("crypto", false);
+      }
+    })();
+    State.liveSourcePromises.set("crypto", task);
     return task;
   },
 
@@ -1837,14 +1949,14 @@ const sentinel = {
     return task;
   },
 
-  async refreshAllLiveSources({ silent = false, sources = ["openinsider", "capitol", "committees", "macro"] } = {}) {
-    const selected = [...new Set(sources)].filter(source => ["openinsider", "capitol", "committees", "macro"].includes(source));
+  async refreshAllLiveSources({ silent = false, sources = ["openinsider", "capitol", "committees", "crypto", "macro"] } = {}) {
+    const selected = [...new Set(sources)].filter(source => ["openinsider", "capitol", "committees", "crypto", "macro"].includes(source));
     if (!selected.length) return [];
     if (!silent) document.getElementById('logsDrawer').classList.remove('collapsed');
     this.setDataStatus(`REFRESHING ${selected.length} SELECTED SOURCE${selected.length === 1 ? "" : "S"}…`, "working");
-    const tasks = selected.map(source => source === "macro" ? this.refreshMacroData({ silent }) : this.refreshLiveSource(source));
+    const tasks = selected.map(source => source === "macro" ? this.refreshMacroData({ silent }) : source === "crypto" ? this.refreshCryptoData({ silent }) : this.refreshLiveSource(source));
     const results = await Promise.allSettled(tasks);
-    const labels = { openinsider: "OpenInsider", capitol: "Congress trades", committees: "Committees", macro: "Rates & Macro" };
+    const labels = { openinsider: "OpenInsider", capitol: "Congress trades", committees: "Committees", crypto: "Crypto", macro: "Rates & Macro" };
     results.forEach((result, index) => {
       if (result.status === "rejected") this.log(`[COLLECTOR] ${labels[selected[index]]} failed: ${result.reason.message}`, "ERROR");
     });
@@ -1885,7 +1997,7 @@ const sentinel = {
   },
 
   async refreshEverything() {
-    return this.refreshSelectedSources(["market", "macro", "openinsider", "capitol", "committees"]);
+    return this.refreshSelectedSources(["market", "crypto", "macro", "openinsider", "capitol", "committees"]);
   },
 
   async executePipeline({ silent = false } = {}) {
@@ -1933,7 +2045,8 @@ const sentinel = {
           futures_tm: quotes
         } : {}),
         ...(mapResult.status === "fulfilled" ? { finviz_map: mapResult.value } : {}),
-        ...(State.macroData ? { macro: State.macroData } : {})
+        ...(State.macroData ? { macro: State.macroData } : {}),
+        ...(State.cryptoData ? { crypto: State.cryptoData } : {})
       };
 
       State.rawJSON = compiledMatrix;
@@ -1977,7 +2090,7 @@ const sentinel = {
   },
 
   sortRows(rows, key, direction = "asc") {
-    const numericKeys = new Set(["price", "priceValue", "quantityValue", "tradeValue", "estimatedValue", "reportingGap"]);
+    const numericKeys = new Set(["price", "priceValue", "quantityValue", "tradeValue", "estimatedValue", "reportingGap", "rank", "change1h", "change24h", "change7d", "marketCap", "volume"]);
     const dateKeys = new Set(["filingDate", "tradeDate", "publishedAt", "tradedAt"]);
     const valueFor = row => {
       const value = row[key];
@@ -2523,6 +2636,212 @@ const sentinel = {
     card.querySelectorAll('[data-macro-export]').forEach(button => button.addEventListener('click', () => this.exportMacroData(payload, button.dataset.macroExport)));
   },
 
+  formatCryptoPrice(value) {
+    const price = Number(value);
+    if (value === null || !Number.isFinite(price)) return "—";
+    const options = price >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumSignificantDigits: 4 };
+    return `$${price.toLocaleString("en-US", options)}`;
+  },
+
+  formatCompactUSD(value) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+    return `$${new Intl.NumberFormat("en-US", { notation: "compact", minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(value)}`;
+  },
+
+  formatSignedPercent(value, digits = 2) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+    const rounded = Number(Number(value).toFixed(digits));
+    return `${rounded > 0 ? "+" : ""}${rounded.toFixed(digits)}%`;
+  },
+
+  changeTone(value) {
+    return Number(value) > 0 ? "positive" : Number(value) < 0 ? "negative" : "neutral";
+  },
+
+  cryptoTiles(payload) {
+    const { coins, global, sentiment, stablecoins, tvl, funding, fees } = payload.feeds;
+    const signed = value => this.formatSignedPercent(value);
+    const tile = (feed, label, build) => {
+      const source = { label: feed.provider || feed.label, url: feed.link };
+      if (!feed.data) return this.macroMetric({ label, value: "—", meta: "Feed unavailable", detail: `No value has been received yet.\n${feed.error || ""}`, source });
+      const { detail, ...content } = build(feed.data);
+      const updated = new Date(feed.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      const saved = feed.status === "saved";
+      return this.macroMetric({
+        label, ...content, meta: saved ? `Saved value from ${updated}` : content.meta, source,
+        detail: `${detail}\n${feed.provider} · ${saved ? "last updated" : "updated"} ${updated}${saved ? `\nLatest attempt failed: ${feed.error}` : ""}`
+      });
+    };
+    const breadth = payload.breadth;
+    const share = breadth ? breadth.rising / breadth.total : null;
+    const fundingState = rate => rate < 0 ? "Bearish bets pay" : rate > 0.03 ? "Crowded bullish bets" : "Normal range";
+    return [
+      tile(global, "Total crypto value", data => ({
+        value: this.formatCompactUSD(data.marketCap), meta: data.change24h === null ? "24-hour change unavailable" : `${signed(data.change24h)} in 24 hours`,
+        detail: `Total market value: ${this.formatCompactUSD(data.marketCap)}\n24-hour trading volume: ${this.formatCompactUSD(data.volume)}`
+      })),
+      tile(global, "Bitcoin dominance", data => ({
+        value: `${data.btcDominance.toFixed(1)}%`, meta: "Share of total crypto value",
+        detail: `Bitcoin: ${data.btcDominance.toFixed(2)}%${data.ethDominance === null ? "" : `\nEthereum: ${data.ethDominance.toFixed(2)}%`}`
+      })),
+      tile(coins, "Coins rising", () => ({
+        value: breadth ? `${breadth.rising} of ${breadth.total}` : "—", tone: share === null ? "" : share >= 0.6 ? "positive" : share <= 0.4 ? "negative" : "",
+        meta: "24 hours · without stablecoins",
+        detail: "Counts the 50 largest coins, leaving out stablecoins and tokenised cash funds whose price barely moves."
+      })),
+      tile(sentiment, "Crypto fear & greed", data => ({
+        value: `${Math.round(data.value)} / 100`, tone: data.value < 40 ? "negative" : data.value > 60 ? "positive" : "", meta: data.label,
+        detail: `Now: ${data.value} (${data.label})\n7 days ago: ${data.week ?? "n/a"}\n30 days ago: ${data.month ?? "n/a"}\nReading for ${this.formatMacroDate(data.date)}`
+      })),
+      tile(stablecoins, "Stablecoin supply", data => ({
+        value: this.formatCompactUSD(data.supply), meta: `${signed(data.change30d)} in 30 days`,
+        detail: `7 days: ${signed(data.change7d)}\n30 days: ${signed(data.change30d)}\n${data.largest.map(item => `${item.symbol}: ${this.formatCompactUSD(item.value)}`).join("\n")}`
+      })),
+      tile(tvl, "DeFi locked value", data => ({
+        value: this.formatCompactUSD(data.value), meta: `${signed(data.change30d)} in 30 days`,
+        detail: `7 days: ${signed(data.change7d)}\n30 days: ${signed(data.change30d)}\nMeasured in dollars, so coin prices move it too.`
+      })),
+      tile(funding, "Bitcoin funding rate", data => ({
+        value: this.formatSignedPercent(data.ratePercent, 4), meta: `${fundingState(data.ratePercent * 8 / data.intervalHours)} · per ${data.intervalHours} hours`,
+        detail: `Per ${data.intervalHours} hours: ${this.formatSignedPercent(data.ratePercent, 4)}\nSame rate for a year: ${this.formatSignedPercent(data.annualPercent, 1)}\nPositive means bullish traders pay bearish ones.`
+      })),
+      tile(fees, "Bitcoin network fee", data => ({
+        value: `${data.fast.toLocaleString(undefined, { maximumFractionDigits: 1 })} sat/vB`, meta: "To confirm in about 10 minutes",
+        detail: `Next block: ${data.fast.toLocaleString(undefined, { maximumFractionDigits: 1 })} sat/vB\nWithin an hour: ${data.hour === null ? "n/a" : `${data.hour.toLocaleString(undefined, { maximumFractionDigits: 1 })} sat/vB`}\nHigher fees mean a busier network.`
+      }))
+    ].join("");
+  },
+
+  cryptoTrendSVG(coin) {
+    if (!coin.trend || coin.trend.length < 2) return '<span class="crypto-symbol">—</span>';
+    const low = Math.min(...coin.trend), range = Math.max(...coin.trend) - low || 1;
+    const points = coin.trend.map((value, index) => `${(index / (coin.trend.length - 1) * 100).toFixed(1)},${(23 - (value - low) / range * 20).toFixed(1)}`).join(" ");
+    const color = Number(coin.change7d) < 0 ? "var(--error)" : "var(--success)";
+    return `<svg class="crypto-trend" viewBox="0 0 100 26" preserveAspectRatio="none" role="img" aria-label="${this.escapeHTML(`${coin.name}, 7 days: ${this.formatSignedPercent(coin.change7d)}`)}"><polyline points="${points}" style="stroke:${color}"/></svg>`;
+  },
+
+  renderCryptoBoard(grid, payload) {
+    const existing = grid.querySelector('.crypto-card');
+    const card = document.createElement('div');
+    card.className = 'chart-card wide board-card crypto-card has-guide';
+    if (!payload?.feeds) {
+      card.innerHTML = `<div class="chart-header"><div><div class="chart-title">Crypto Markets</div><div class="chart-rating">PRICES · SENTIMENT · FUNDING · FLOWS</div></div></div>
+        ${this.sectionGuide("crypto")}
+        <div class="macro-empty">Crypto data is loading, or could not be reached.<br><br><button class="data-export-button" type="button" data-live-refresh="crypto">Refresh crypto</button></div>`;
+    } else {
+      const { feeds, source } = payload;
+      // The header dates the prices themselves; other feeds may be newer or older.
+      const priced = feeds.coins.updatedAt && new Date(feeds.coins.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      const priceStatus = !feeds.coins.data ? "PRICES UNAVAILABLE" : feeds.coins.status === "saved" ? `SAVED PRICES FROM ${priced}` : `AUTO-REFRESH 2 MIN · PRICES UPDATED ${priced}`;
+      const historyLabel = feeds.history.data ? `, last ${feeds.history.data.length} days` : "";
+      const sentimentLabel = feeds.sentiment.data ? `, last ${feeds.sentiment.data.history.length} days` : "";
+      const providers = [...new Map(Object.values(feeds).filter(feed => feed.provider).map(feed => [feed.provider, feed.link])).entries()];
+      const columns = [["rank", "#"], ["name", "Coin"], ["price", "Price"], ["change1h", "1 hour"], ["change24h", "24 hours"], ["change7d", "7 days"], ["marketCap", "Market cap"], ["volume", "24h volume"]];
+      card.innerHTML = `
+        <div class="chart-header">
+          <div><div class="chart-title">Crypto Markets</div><div class="chart-rating">${feeds.coins.data ? `${feeds.coins.data.length} LARGEST COINS · ` : ""}${this.escapeHTML(priceStatus)}</div></div>
+          <div class="chart-value">${feeds.coins.data ? `BTC ${this.formatCryptoPrice(feeds.coins.data.find(coin => coin.symbol === "BTC")?.price ?? null)}` : ""}</div>
+        </div>
+        ${this.sectionGuide("crypto")}
+        <div class="macro-board">
+          <div class="crypto-tiles">${this.cryptoTiles(payload)}</div>
+          <div class="crypto-charts">
+            <section class="macro-panel"><h3>Bitcoin price, US dollars${historyLabel}</h3><div class="crypto-chart" data-crypto-chart="history"></div></section>
+            <section class="macro-panel"><h3>Crypto fear & greed (0 = fear, 100 = greed)${sentimentLabel}</h3><div class="crypto-chart" data-crypto-chart="sentiment"></div></section>
+          </div>
+          <div class="data-toolbar">
+            <input type="search" data-crypto-search placeholder="Filter coin or symbol…" aria-label="Filter coins">
+            <label class="crypto-toggle"><input type="checkbox" data-crypto-pegged>Show stablecoins</label>
+            <span class="chart-rating" data-crypto-count></span>
+            <span class="toolbar-spacer"></span>
+            <button class="data-export-button" type="button" data-live-refresh="crypto">Refresh crypto</button>
+            <button class="data-export-button" type="button" data-crypto-export="csv">Download CSV</button>
+            <button class="data-export-button" type="button" data-crypto-export="txt">Download text</button>
+          </div>
+          <div class="trade-table-scroll">
+            <table class="trade-table crypto-table">
+              <thead><tr>${columns.map(([key, label]) => `<th data-crypto-column="${key}"><button class="trade-sort-button" type="button" data-crypto-sort="${key}">${label} <span class="trade-sort-arrow"></span></button></th>`).join("")}<th><span>7-day trend</span></th></tr></thead>
+              <tbody data-crypto-rows></tbody>
+            </table>
+          </div>
+          <div class="insider-source"><span>${source.liveCount} of ${source.feedCount} feeds live${source.failures.length ? ` · not updated: ${this.escapeHTML(source.failures.map(item => item.label).join(", "))}` : ""}</span><span>Data provided by ${providers.map(([name, link]) => `<a href="${this.escapeHTML(link)}" target="_blank" rel="noopener noreferrer">${this.escapeHTML(name)} ↗</a>`).join(" · ")}</span></div>
+        </div>`;
+    }
+
+    if (existing) {
+      State.uiEngines = State.uiEngines.filter(engine => {
+        if (!existing.contains(engine.container)) return true;
+        this.resizeObserver.unobserve(engine.container);
+        return false;
+      });
+      const focused = existing.contains(document.activeElement) && document.activeElement.matches('[data-crypto-search]');
+      existing.replaceWith(card);
+      if (focused) window.setTimeout(() => card.querySelector('[data-crypto-search]')?.focus({ preventScroll: true }), 0);
+    } else {
+      grid.appendChild(card);
+    }
+    card.querySelectorAll('[data-live-refresh="crypto"]').forEach(button => button.addEventListener('click', () => {
+      this.refreshCryptoData().catch(error => this.log(`[CRYPTO] ${error.message}`, "ERROR"));
+    }));
+    this.setLiveSourceButtons("crypto", State.liveSourcePromises.has("crypto"));
+    if (payload?.feeds) this.bindCryptoBoard(card, payload.feeds);
+  },
+
+  bindCryptoBoard(card, feeds) {
+    [["history", feeds.history.data, "#ffd60a"], ["sentiment", feeds.sentiment.data?.history, "#bf5af2"]].forEach(([key, points, color]) => {
+      const wrapper = card.querySelector(`[data-crypto-chart="${key}"]`);
+      if (!points?.length) { wrapper.innerHTML = '<div class="crypto-chart-empty">This feed is unavailable right now.</div>'; return; }
+      State.uiEngines.push(new ChartEngine(wrapper, points, color));
+      this.resizeObserver.observe(wrapper);
+    });
+
+    const view = State.cryptoView;
+    const coins = feeds.coins.data || [];
+    const scroll = card.querySelector('.trade-table-scroll');
+    const search = card.querySelector('[data-crypto-search]');
+    const pegged = card.querySelector('[data-crypto-pegged]');
+    search.value = view.query;
+    pegged.checked = view.showPegged;
+    const visibleCoins = () => {
+      const query = view.query.trim().toLocaleLowerCase();
+      const matching = coins.filter(coin => query ? `${coin.name} ${coin.symbol}`.toLocaleLowerCase().includes(query) : view.showPegged || !coin.pegged);
+      return this.sortRows(matching, view.sortKey, view.direction);
+    };
+    const change = value => `<td class="${this.changeTone(value)}">${this.formatSignedPercent(value)}</td>`;
+    const renderTable = () => {
+      const rows = visibleCoins();
+      card.querySelector('[data-crypto-rows]').innerHTML = rows.map(coin => `<tr>
+        <td>${this.escapeHTML(coin.rank)}</td>
+        <td><a class="crypto-coin" href="${this.escapeHTML(coin.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHTML(coin.name)}</a><span class="crypto-symbol">${this.escapeHTML(coin.symbol)}</span></td>
+        <td>${this.formatCryptoPrice(coin.price)}</td>${change(coin.change1h)}${change(coin.change24h)}${change(coin.change7d)}
+        <td>${this.formatCompactUSD(coin.marketCap)}</td><td>${this.formatCompactUSD(coin.volume)}</td><td>${this.cryptoTrendSVG(coin)}</td></tr>`).join("")
+        || `<tr><td colspan="9" style="text-align:center">${coins.length ? "No coin matches this filter." : "Coin prices are unavailable right now."}</td></tr>`;
+      card.querySelector('[data-crypto-count]').textContent = `${rows.length} of ${coins.length} coins`;
+      card.querySelectorAll('[data-crypto-sort]').forEach(button => {
+        const active = button.dataset.cryptoSort === view.sortKey;
+        button.classList.toggle('active', active);
+        button.querySelector('.trade-sort-arrow').textContent = active ? (view.direction === "asc" ? "↑" : "↓") : "↕";
+        button.closest('th').setAttribute('aria-sort', active ? (view.direction === "asc" ? "ascending" : "descending") : "none");
+      });
+    };
+    renderTable();
+    scroll.scrollTop = view.scrollTop;
+    scroll.addEventListener('scroll', () => { if (card.isConnected) view.scrollTop = scroll.scrollTop; }, { passive: true });
+    search.addEventListener('input', () => { view.query = search.value; renderTable(); });
+    pegged.addEventListener('change', () => { view.showPegged = pegged.checked; renderTable(); });
+    card.querySelectorAll('[data-crypto-sort]').forEach(button => button.addEventListener('click', () => {
+      const key = button.dataset.cryptoSort;
+      if (view.sortKey === key) view.direction = view.direction === "asc" ? "desc" : "asc";
+      else { view.sortKey = key; view.direction = ["rank", "name"].includes(key) ? "asc" : "desc"; }
+      renderTable();
+    }));
+    card.querySelectorAll('[data-crypto-export]').forEach(button => button.addEventListener('click', () => this.downloadTabularData(
+      `crypto_${new Date().toISOString().slice(0, 10)}`, button.dataset.cryptoExport,
+      [["rank", "Rank"], ["name", "Coin"], ["symbol", "Symbol"], ["price", "Price USD"], ["change1h", "1h %"], ["change24h", "24h %"], ["change7d", "7d %"], ["marketCap", "Market cap USD"], ["volume", "24h volume USD"], ["url", "Source URL"]].map(([key, label]) => ({ key, label })),
+      visibleCoins()
+    )));
+  },
+
   renderDashboard(data) {
     const grid = document.getElementById('dashboardGrid');
     State.uiEngines.forEach(eng => this.resizeObserver.unobserve(eng.container));
@@ -2557,6 +2876,7 @@ const sentinel = {
       { key: 'market_volatility_vix', title: "Market Volatility (VIX)", color: "#ff453a", type: 'chart' },
       { key: 'futures_tm', title: "Futures 1-Day Performance", color: "#fff", type: 'treemap', wide: true, live: true },
       { key: 'finviz_map', title: "Top 500 Market Heatmap", color: "#fff", type: 'treemap', wide: true },
+      { key: 'crypto', title: "Crypto Markets", type: 'crypto', wide: true },
       { key: 'transmission', title: "Market Transmission & Correlation Map", type: 'transmission', wide: true },
       { key: 'macro', title: "Global Rates & Macro Regime", type: 'macro', wide: true },
       { key: 'futures_quotes', title: "Global Futures Board", color: "#fff", type: 'futures-board', wide: true, live: true },
@@ -2567,6 +2887,10 @@ const sentinel = {
     configs.forEach(config => {
       if (config.type === 'transmission') {
         this.renderTransmissionMap(grid, data);
+        return;
+      }
+      if (config.type === 'crypto') {
+        this.renderCryptoBoard(grid, data.crypto || State.cryptoData);
         return;
       }
       const payload = config.type === 'macro' ? (data.macro || State.macroData) : data[config.key];
