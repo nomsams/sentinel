@@ -1,6 +1,4 @@
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fetchWithRetry, isMainModule, reportProgress, RetryableError, saveDataset } from "./lib/collector.mjs";
 
 const SOURCE_URL = "http://openinsider.com/";
 const SECTION_DEFINITIONS = [
@@ -10,20 +8,6 @@ const SECTION_DEFINITIONS = [
   { id: "sales-100k", title: "Sales $100k+" },
   { id: "latest-trading", title: "Latest Trading" }
 ];
-
-function reportProgress(stage, current, total, message) {
-  console.log(`SENTINEL_PROGRESS ${JSON.stringify({ stage, current, total, message })}`);
-}
-
-async function writeJSONAtomic(outputPath, payload) {
-  const temporaryPath = `${outputPath}.${process.pid}.tmp`;
-  try {
-    await writeFile(temporaryPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-    await rename(temporaryPath, outputPath);
-  } finally {
-    await rm(temporaryPath, { force: true }).catch(() => {});
-  }
-}
 
 const entityMap = {
   amp: "&",
@@ -135,26 +119,28 @@ function parseTable(table, definition) {
   };
 }
 
-async function main() {
-  reportProgress("connecting", 0, SECTION_DEFINITIONS.length, "Connecting to OpenInsider…");
-  const response = await fetch(SOURCE_URL, {
-    headers: {
-      Accept: "text/html,application/xhtml+xml",
-      "User-Agent": "Mozilla/5.0 (compatible; MarketSentinel/1.0; +https://nomsams.github.io/sentinel/)"
-    },
-    redirect: "follow"
-  });
-
-  if (!response.ok) throw new Error(`OpenInsider returned HTTP ${response.status}.`);
-
-  const html = await response.text();
-  reportProgress("downloading", 0, SECTION_DEFINITIONS.length, `Downloaded ${html.length.toLocaleString()} characters from OpenInsider.`);
+function extractTables(html) {
   const tables = [...html.matchAll(/<table\b[^>]*class=(?:"[^"]*\btinytable\b[^"]*"|'[^']*\btinytable\b[^']*')[^>]*>[\s\S]*?<\/table>/gi)]
     .map(match => match[0]);
-
+  // OpenInsider occasionally serves a truncated page under load, so a short page is worth another try.
   if (tables.length < SECTION_DEFINITIONS.length) {
-    throw new Error(`Expected ${SECTION_DEFINITIONS.length} OpenInsider tables, received ${tables.length}.`);
+    throw new RetryableError(`Expected ${SECTION_DEFINITIONS.length} OpenInsider tables, received ${tables.length}.`);
   }
+  return tables;
+}
+
+async function main() {
+  reportProgress("connecting", 0, SECTION_DEFINITIONS.length, "Connecting to OpenInsider…");
+  const { tables, lastModified } = await fetchWithRetry(SOURCE_URL, {
+    label: "OpenInsider",
+    headers: { Accept: "text/html,application/xhtml+xml" },
+    attempts: 5,
+    parse: async response => ({
+      tables: extractTables(await response.text()),
+      lastModified: response.headers.get("last-modified")
+    })
+  });
+  reportProgress("downloading", 0, SECTION_DEFINITIONS.length, `Downloaded ${tables.length} OpenInsider tables.`);
 
   const sections = SECTION_DEFINITIONS.map((definition, index) => {
     const section = parseTable(tables[index], definition);
@@ -167,19 +153,16 @@ async function main() {
       provider: "OpenInsider",
       url: SOURCE_URL,
       fetchedAt,
-      lastModified: response.headers.get("last-modified"),
-      updateIntervalMinutes: 30,
+      lastModified,
+      updateIntervalMinutes: 720,
       rowCount: sections.reduce((total, section) => total + section.rows.length, 0)
     },
     sections
   };
 
-  const scriptDirectory = dirname(fileURLToPath(import.meta.url));
-  const outputPath = resolve(scriptDirectory, "..", "data", "openinsider.json");
-  await mkdir(dirname(outputPath), { recursive: true });
-  await writeJSONAtomic(outputPath, payload);
+  const outputPath = await saveDataset("openinsider.json", payload);
   reportProgress("saving", SECTION_DEFINITIONS.length, SECTION_DEFINITIONS.length, `Saved ${payload.source.rowCount} current OpenInsider rows.`);
   console.log(`Saved ${payload.source.rowCount} live OpenInsider rows to ${outputPath} at ${fetchedAt}.`);
 }
 
-await main();
+if (isMainModule(import.meta.url)) await main();

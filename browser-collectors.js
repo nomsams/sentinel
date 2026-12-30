@@ -7,12 +7,13 @@
   const DB_VERSION = 1;
   const REQUEST_TIMEOUT_MS = 20000;
   const OPENINSIDER_SECTIONS = [
-    { id: "cluster-buys", title: "Cluster Buys", url: "https://openinsider.com/latest-cluster-buys" },
-    { id: "insider-buys", title: "Insider Buys", url: "https://openinsider.com/insider-purchases" },
-    { id: "penny-stock-buys", title: "Penny Stock Buys", url: "https://openinsider.com/latest-penny-stock-buys" },
-    { id: "sales-100k", title: "Sales $100k+", url: "https://openinsider.com/top-insider-sales-of-the-day" },
-    { id: "latest-trading", title: "Latest Trading", url: "https://openinsider.com/latest-insider-trading" }
+    { id: "cluster-buys", title: "Cluster Buys", url: "http://openinsider.com/latest-cluster-buys" },
+    { id: "insider-buys", title: "Insider Buys", url: "http://openinsider.com/insider-purchases" },
+    { id: "penny-stock-buys", title: "Penny Stock Buys", url: "http://openinsider.com/latest-penny-stock-buys" },
+    { id: "sales-100k", title: "Sales $100k+", url: "http://openinsider.com/top-insider-sales-of-the-day" },
+    { id: "latest-trading", title: "Latest Trading", url: "http://openinsider.com/latest-insider-trading" }
   ];
+  const PARTY_NAMES = { D: "democrat", R: "republican", I: "independent" };
   const WIKI_API = "https://en.wikipedia.org/w/api.php";
   const WIKI_INDEXES = [
     { chamber: "house", title: "List of United States House of Representatives committees" },
@@ -210,7 +211,7 @@
       progress("parsing", total, total, `Built ${selected.length} live SEC Form 4 list${selected.length === 1 ? "" : "s"}.`);
     } catch (apiError) {
       provider = "OpenInsider (browser proxy fetch)";
-      sourceURL = "https://openinsider.com/";
+      sourceURL = "http://openinsider.com/";
       replacements = new Map();
       for (let index = 0; index < selected.length; index += 1) {
         const definition = selected[index];
@@ -258,7 +259,7 @@
   function normalizeCongressTrade(trade, index) {
     const memberRecord = trade._member || {};
     const member = String(trade.member || trade.member_name || trade.politician || memberRecord.name || "Unknown").trim();
-    const chamber = String(trade.chamber || memberRecord.chamber || trade.source || "").toLowerCase();
+    const chamber = String(trade.chamber || memberRecord.chamber || trade.source || "").toLowerCase().replace(/^(house|senate)_.*$/, "$1");
     const rawType = trade.trade_type || trade.transaction_type || trade.type || "other";
     const type = /sell|sale/i.test(rawType) ? "sell" : /buy|purchase/i.test(rawType) ? "buy" : String(rawType).toLowerCase();
     const tradedAt = String(trade.tx_date || trade.transaction_date || "").slice(0, 10);
@@ -275,7 +276,7 @@
       id: String(trade.id || `${member}|${ticker}|${tradedAt}|${publishedAt}|${amount}|${index}`),
       politicianId: String(trade.member_slug || `${chamber}-${member}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
       politicianName: member, firstName: member.split(/\s+/)[0] || "", lastName: member.split(/\s+/).at(-1) || "",
-      party: String(trade.party || memberRecord.party || ""), chamber, state: String(trade.state || memberRecord.state || "").slice(0, 2), dateOfBirth: "", gender: "",
+      party: PARTY_NAMES[trade.party || memberRecord.party] || String(trade.party || memberRecord.party || ""), chamber, state: String(trade.state || memberRecord.state || "").slice(0, 2), dateOfBirth: "", gender: "",
       issuerName: String(trade.asset || trade.asset_description || ticker || "Unknown asset"), issuerTicker: ticker, sector: "",
       publishedAt, publishedDisplay: displayDate(publishedAt), tradedAt, tradedDisplay: displayDate(tradedAt),
       reportingGap, filedAfterDisplay: `${reportingGap} days`, owner: String(trade.owner || ""),
@@ -293,14 +294,14 @@
   async function collectCongress(progress = () => {}) {
     const base = "https://www.capitolexposed.com/api/v1";
     const limit = 100;
-    const cutoff = Date.now() - (90 * 86400000);
+    const cutoff = Date.parse(new Date(Date.now() - (90 * 86400000)).toISOString().slice(0, 10));
     let page = 0;
     let rawTrades = [];
     let latest = null;
     do {
       page += 1;
       progress("downloading", page - 1, page, `Requesting congressional trades page ${page} in the browser…`);
-      latest = await fetchThroughBrowser(`${base}/trades?per_page=${limit}&page=${page}&sort=date`, "json");
+      latest = await fetchThroughBrowser(`${base}/trades?per_page=${limit}&page=${page}`, "json");
       const rows = Array.isArray(latest?.data) ? latest.data : [];
       rawTrades.push(...rows.map(trade => ({ ...trade, _sourcePage: page })));
       progress("downloading", page, rows.length === limit ? page + 1 : page, `Received ${rawTrades.length.toLocaleString()} congressional trades from ${page} page${page === 1 ? "" : "s"}.`);
@@ -322,7 +323,7 @@
       members.forEach(member => memberMap.set(member.slug, member));
       progress("members", memberPage, memberResult?.meta?.has_more ? memberPage + 1 : memberPage, `Loaded ${memberMap.size} congressional member profiles.`);
       if (!memberResult?.meta?.has_more || !members.length) break;
-    } while (memberPage < 10);
+    } while (memberPage < 40);
     rawTrades = rawTrades.map(trade => ({ ...trade, _member: memberMap.get(trade.member_slug) || null }));
     const normalized = rawTrades.map(normalizeCongressTrade)
       .filter(trade => ["buy", "sell"].includes(trade.type) && (!Date.parse(trade.tradedAt) || Date.parse(trade.tradedAt) >= cutoff));
@@ -332,7 +333,7 @@
     progress("parsing", page, page, `Normalized ${trades.length.toLocaleString()} buy/sell disclosures.`);
     const payload = {
       source: {
-        provider: "CapitolExposed API (browser feed)", url: "https://www.capitolexposed.com/api-docs",
+        provider: "Data from CapitolExposed (browser feed)", url: "https://www.capitolexposed.com/api-docs",
         upstream: "Official House and Senate disclosure records", fetchedAt: new Date().toISOString(),
         sourceUpdatedAt: latest?.meta?.timestamp || null, window: "90 days", transactionTypes: ["buy", "sell"],
         pageSize: limit, pagesFetched: page, totalRows: trades.length
@@ -382,16 +383,19 @@
     return [...new Map(links.map(link => [`${link.chamber}:${link.title}`, link])).values()];
   }
 
-  function currentCommitteeSection(wikitext) {
+  function committeeSections(wikitext) {
     const headings = [...wikitext.matchAll(/^(={2,4})\s*([^=\n]+?)\s*\1\s*$/gm)].map(match => ({
       level: match[1].length, title: match[2].trim(), index: match.index, start: match.index + match[0].length,
       congress: Number(match[2].match(/Members?,\s*(\d+)(?:st|nd|rd|th)\s+Congress/i)?.[1] || 0)
     }));
-    const current = headings.filter(heading => heading.congress).sort((a, b) => b.congress - a.congress)[0]
-      || headings.find(heading => /current members/i.test(heading.title)) || headings.find(heading => /^members$/i.test(heading.title));
-    if (!current) return null;
-    const next = headings.find(heading => heading.index > current.index && heading.level <= current.level);
-    return { congress: current.congress || null, text: wikitext.slice(current.start, next ? next.index : wikitext.length) };
+    return [
+      ...headings.filter(heading => heading.congress).sort((a, b) => b.congress - a.congress),
+      ...headings.filter(heading => /current members/i.test(heading.title)),
+      ...headings.filter(heading => /^members$/i.test(heading.title))
+    ].map(section => {
+      const next = headings.find(heading => heading.index > section.index && heading.level <= section.level);
+      return { congress: section.congress || null, text: wikitext.slice(section.start, next ? next.index : wikitext.length) };
+    });
   }
 
   function extractState(text) {
@@ -402,9 +406,16 @@
     return clean.match(/\b(?:R|D|I)-([A-Z]{2})\b/)?.[1] || null;
   }
 
+  // A new Congress heading can exist before its roster does; fall back to the last filled-in section.
   function extractMembers(wikitext, committee) {
-    const section = currentCommitteeSection(wikitext);
-    if (!section) return { congress: null, assignments: [] };
+    for (const section of committeeSections(wikitext)) {
+      const assignments = extractSectionMembers(section, committee);
+      if (assignments.length) return { congress: section.congress, assignments };
+    }
+    return { congress: null, assignments: [] };
+  }
+
+  function extractSectionMembers(section, committee) {
     const text = section.text.replace(/<!--[\s\S]*?-->/g, "").replace(/<ref\b[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/<ref\b[^>]*\/>/gi, "");
     const assignments = [];
     for (const line of text.split(/\r?\n/)) {
@@ -429,7 +440,7 @@
         memberUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(wikiTitle.replace(/ /g, "_"))}`
       });
     }
-    return { congress: section.congress, assignments: [...new Map(assignments.map(item => [`${item.normalizedName}:${item.committee}`, item])).values()] };
+    return [...new Map(assignments.map(item => [`${item.normalizedName}:${item.committee}`, item])).values()];
   }
 
   async function mapConcurrent(items, limit, mapper) {

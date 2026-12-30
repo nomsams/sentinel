@@ -1,26 +1,10 @@
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { delay, fetchWithRetry, isMainModule, reportProgress, RetryableError, saveDataset } from "./lib/collector.mjs";
 
 const API_URL = "https://en.wikipedia.org/w/api.php";
 const INDEX_PAGES = [
   { chamber: "house", title: "List of United States House of Representatives committees" },
   { chamber: "senate", title: "List of United States Senate committees" }
 ];
-
-function reportProgress(stage, current, total, message) {
-  console.log(`SENTINEL_PROGRESS ${JSON.stringify({ stage, current, total, message })}`);
-}
-
-async function writeJSONAtomic(outputPath, payload) {
-  const temporaryPath = `${outputPath}.${process.pid}.tmp`;
-  try {
-    await writeFile(temporaryPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-    await rename(temporaryPath, outputPath);
-  } finally {
-    await rm(temporaryPath, { force: true }).catch(() => {});
-  }
-}
 
 const STATE_CODES = {
   Alabama: "AL", Alaska: "AK", Arizona: "AZ", Arkansas: "AR", California: "CA", Colorado: "CO",
@@ -34,8 +18,6 @@ const STATE_CODES = {
   Tennessee: "TN", Texas: "TX", Utah: "UT", Vermont: "VT", Virginia: "VA", Washington: "WA",
   "West Virginia": "WV", Wisconsin: "WI", Wyoming: "WY", "District of Columbia": "DC"
 };
-
-const delay = milliseconds => new Promise(resolvePromise => setTimeout(resolvePromise, milliseconds));
 
 function normalizeName(value) {
   return String(value || "")
@@ -59,7 +41,17 @@ function cleanWikiLabel(value) {
     .trim();
 }
 
-async function fetchWikitext(title, attempt = 1) {
+async function parseWikiResponse(response) {
+  const json = await response.json();
+  // MediaWiki reports overload ("maxlag") and rate limits inside an HTTP 200 response.
+  if (["maxlag", "ratelimited", "readonly", "internal_api_error_DBQueryError"].includes(json?.error?.code)) {
+    throw new RetryableError(`${json.error.code}: ${json.error.info || "temporarily unavailable"}`);
+  }
+  if (json?.error) throw new Error(`Wikipedia error ${json.error.code}: ${json.error.info || "unknown"}`);
+  return json;
+}
+
+async function fetchWikitext(title) {
   const url = new URL(API_URL);
   url.searchParams.set("action", "parse");
   url.searchParams.set("page", title);
@@ -69,29 +61,13 @@ async function fetchWikitext(title, attempt = 1) {
   url.searchParams.set("origin", "*");
   url.searchParams.set("redirects", "1");
   url.searchParams.set("maxlag", "5");
-  const response = await fetch(url, {
-    headers: { "User-Agent": "MarketSentinel/1.0 (https://nomsams.github.io/sentinel/)" }
-  });
-  if ((!response.ok || response.status === 429) && attempt < 4) {
-    await delay(attempt * 1000);
-    return fetchWikitext(title, attempt + 1);
-  }
-  if (!response.ok) throw new Error(`Wikipedia returned HTTP ${response.status} for ${title}.`);
-  let json;
-  try {
-    json = await response.json();
-  } catch (error) {
-    if (attempt < 4) {
-      await delay(attempt * 1500);
-      return fetchWikitext(title, attempt + 1);
-    }
-    throw error;
-  }
+  const json = await fetchWithRetry(url, { label: `Wikipedia (${title})`, attempts: 5, parse: parseWikiResponse });
   if (!json?.parse?.wikitext) throw new Error(`Wikipedia returned no wikitext for ${title}.`);
   return { title: json.parse.title || title, wikitext: json.parse.wikitext, html: json.parse.text || "" };
 }
 
-function currentCommitteeSection(wikitext) {
+/** Candidate member sections, best first: newest Congress, then unnumbered "current members" headings. */
+function committeeSections(wikitext) {
   const headings = [...wikitext.matchAll(/^(={2,4})\s*([^=\n]+?)\s*\1\s*$/gm)].map(match => ({
     level: match[1].length,
     title: match[2].trim(),
@@ -99,15 +75,17 @@ function currentCommitteeSection(wikitext) {
     start: match.index + match[0].length,
     congress: Number(match[2].match(/Members?,\s*(\d+)(?:st|nd|rd|th)\s+Congress/i)?.[1] || 0)
   }));
-  const current = headings.filter(heading => heading.congress).sort((left, right) => right.congress - left.congress)[0]
-    || headings.find(heading => /current members/i.test(heading.title))
-    || headings.find(heading => /^members$/i.test(heading.title));
-  if (!current) return null;
-  const next = headings.find(heading => heading.index > current.index && heading.level <= current.level);
-  return {
-    congress: current.congress || null,
-    text: wikitext.slice(current.start, next ? next.index : wikitext.length)
-  };
+  return [
+    ...headings.filter(heading => heading.congress).sort((left, right) => right.congress - left.congress),
+    ...headings.filter(heading => /current members/i.test(heading.title)),
+    ...headings.filter(heading => /^members$/i.test(heading.title))
+  ].map(section => {
+    const next = headings.find(heading => heading.index > section.index && heading.level <= section.level);
+    return {
+      congress: section.congress || null,
+      text: wikitext.slice(section.start, next ? next.index : wikitext.length)
+    };
+  });
 }
 
 function extractCommitteeLinks(wikitext, chamber) {
@@ -171,9 +149,19 @@ function extractRenderedMembers(html, committee, congress) {
   return [...new Map(assignments.map(item => [`${item.normalizedName}:${item.committee}`, item])).values()];
 }
 
-function extractMembers(wikitext, committee, html = "") {
-  const section = currentCommitteeSection(wikitext);
-  if (!section) return { congress: null, assignments: [] };
+/**
+ * When a new Congress starts, editors add its heading before the roster is known. Falling back to the
+ * previous Congress keeps the last known roster until the new one is filled in.
+ */
+export function extractMembers(wikitext, committee, html = "") {
+  for (const section of committeeSections(wikitext)) {
+    const assignments = extractSectionMembers(section, committee, html);
+    if (assignments.length) return { congress: section.congress, assignments };
+  }
+  return { congress: null, assignments: [] };
+}
+
+function extractSectionMembers(section, committee, html) {
   const text = section.text.replace(/<!--[^]*?-->/g, "").replace(/<ref\b[^>]*>[^]*?<\/ref>/gi, "").replace(/<ref\b[^>]*\/>/gi, "");
   const assignments = [];
   for (const line of text.split(/\r?\n/)) {
@@ -206,8 +194,7 @@ function extractMembers(wikitext, committee, html = "") {
     });
   }
   const unique = [...new Map(assignments.map(item => [`${item.normalizedName}:${item.committee}`, item])).values()];
-  const rendered = unique.length ? [] : extractRenderedMembers(html, committee, section.congress);
-  return { congress: section.congress, assignments: unique.length ? unique : rendered };
+  return unique.length ? unique : extractRenderedMembers(html, committee, section.congress);
 }
 
 async function mapWithConcurrency(items, limit, mapper) {
@@ -236,10 +223,20 @@ async function main() {
     .map(link => [`${link.chamber}:${link.title}`, link])).values()];
   console.log(`Wikipedia index pages exposed ${committeeLinks.length} current committee pages.`);
 
+  if (!committeeLinks.length) throw new Error("Wikipedia exposed no committee pages; the index layout may have changed.");
+
   let completedRosters = 0;
-  const rosters = await mapWithConcurrency(committeeLinks, 3, async committee => {
+  const failures = [];
+  const results = await mapWithConcurrency(committeeLinks, 3, async committee => {
     await delay(150);
-    const page = await fetchWikitext(committee.title);
+    let page;
+    try {
+      page = await fetchWikitext(committee.title);
+    } catch (error) {
+      failures.push(committee.name);
+      console.warn(`Skipped ${committee.name}: ${error.message}`);
+      return null;
+    }
     const roster = extractMembers(page.wikitext, committee, page.html);
     completedRosters += 1;
     console.log(`Parsed ${completedRosters}/${committeeLinks.length}: ${committee.name} (${roster.assignments.length} assignments).`);
@@ -247,6 +244,11 @@ async function main() {
     return { ...committee, resolvedTitle: page.title, ...roster };
   });
 
+  // One renamed or deleted page should not block everything else, but a wider outage should.
+  if (failures.length > Math.max(2, committeeLinks.length * 0.1)) {
+    throw new Error(`${failures.length} of ${committeeLinks.length} committee pages failed; refusing an incomplete snapshot.`);
+  }
+  const rosters = results.filter(Boolean);
   const assignments = rosters.flatMap(roster => roster.assignments);
   if (assignments.length < 200) throw new Error(`Only ${assignments.length} committee assignments were found; refusing an incomplete snapshot.`);
   const memberMap = new Map();
@@ -278,16 +280,14 @@ async function main() {
       committeeCount: rosters.filter(roster => roster.assignments.length).length,
       memberCount: members.length,
       assignmentCount: assignments.length,
-      updateIntervalHours: 24
+      failedCommittees: failures,
+      updateIntervalHours: 12
     },
     members
   };
-  const scriptDirectory = dirname(fileURLToPath(import.meta.url));
-  const outputPath = resolve(scriptDirectory, "..", "data", "committee-memberships.json");
-  await mkdir(dirname(outputPath), { recursive: true });
-  await writeJSONAtomic(outputPath, payload);
+  const outputPath = await saveDataset("committee-memberships.json", payload);
   reportProgress("saving", committeeLinks.length, committeeLinks.length, `Saved ${members.length} lawmakers and ${assignments.length} committee assignments.`);
   console.log(`Saved ${members.length} members and ${assignments.length} assignments to ${outputPath}.`);
 }
 
-await main();
+if (isMainModule(import.meta.url)) await main();

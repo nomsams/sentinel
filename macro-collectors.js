@@ -3,6 +3,7 @@
   "use strict";
 
   const REQUEST_TIMEOUT_MS = 22000;
+  const RATES_SNAPSHOT_URL = "./data/rates.json";
   const SOURCES = {
     treasury: {
       label: "U.S. Treasury",
@@ -76,6 +77,30 @@
       }
     }
     throw new Error(failures.join("; "));
+  }
+
+  /**
+   * For providers that block cross-origin browser reads: try the provider, then the copy bundled by the
+   * scheduled workflow, and only then the public CORS proxies, which are often unavailable.
+   */
+  function createBundledFetcher() {
+    let snapshot;
+    const bundled = new Set();
+    async function fetchBundled(key, url, responseType, { direct = true } = {}) {
+      if (direct) {
+        try { return await fetchCandidate(url, responseType); } catch {}
+      }
+      try {
+        snapshot ||= fetchCandidate(`${RATES_SNAPSHOT_URL}?v=${Date.now()}`, "json");
+        const feed = (await snapshot).feeds[key];
+        if (!feed?.body) throw new Error("missing");
+        bundled.add(key);
+        return feed.body;
+      } catch {
+        return fetchThroughBrowser(url, responseType, { preferProxy: true });
+      }
+    }
+    return { fetchBundled, bundled };
   }
 
   function parseCSV(text) {
@@ -513,14 +538,15 @@
       euroLabour: `${SOURCES.eurostat.url}une_rt_m?s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&sinceTimePeriod=${eurostatStart}`,
       usInflation: `${SOURCES.fred.url}?id=CPIAUCSL&cosd=${fredStart}`,
     };
+    const { fetchBundled, bundled } = createBundledFetcher();
     const definitions = [
-      ["treasury", () => fetchThroughBrowser(urls.treasury, "text").then(parseTreasuryXML)],
+      ["treasury", () => fetchBundled("treasury", urls.treasury, "text").then(parseTreasuryXML)],
       ["nyFed", () => fetchThroughBrowser(urls.nyFed).then(parseNYFed)],
       ["ecbPolicy", () => fetchThroughBrowser(urls.ecbPolicy, "text").then(parseECBPolicy)],
       ["ecbCurve", () => fetchThroughBrowser(urls.ecbCurve, "text").then(parseECBCurve)],
-      ["riksPolicy", () => fetchThroughBrowser(urls.riksPolicy, "json", { preferProxy: true }).then(parseRiksbankPolicy)],
-      ["riksCurve", () => fetchThroughBrowser(urls.riksCurve, "json", { preferProxy: true }).then(parseRiksbankCurve)],
-      ["riksFX", () => fetchThroughBrowser(urls.riksFX, "json", { preferProxy: true }).then(parseRiksbankFX)],
+      ["riksPolicy", () => fetchBundled("riksPolicy", urls.riksPolicy, "json", { direct: false }).then(parseRiksbankPolicy)],
+      ["riksCurve", () => fetchBundled("riksCurve", urls.riksCurve, "json", { direct: false }).then(parseRiksbankCurve)],
+      ["riksFX", () => fetchBundled("riksFX", urls.riksFX, "json", { direct: false }).then(parseRiksbankFX)],
       ["bisPolicy", () => fetchThroughBrowser(urls.bisPolicy, "text").then(parseBISSwedenPolicy)],
       ["ecbFX", () => fetchThroughBrowser(urls.ecbFX, "text").then(parseECBFx)],
       ["ecbBankRates", () => fetchThroughBrowser(urls.ecbBankRates, "text").then(parseBankRates)],
@@ -528,7 +554,7 @@
       ["swedenLong", () => fetchThroughBrowser(urls.swedenLong)],
       ["euroInflation", () => fetchThroughBrowser(urls.euroInflation)],
       ["euroLabour", () => fetchThroughBrowser(urls.euroLabour)],
-      ["usInflation", () => fetchThroughBrowser(urls.usInflation, "text").then(parseFred).then(annualInflation)]
+      ["usInflation", () => fetchBundled("usInflation", urls.usInflation, "text").then(parseFred).then(annualInflation)]
     ];
     let completed = 0;
     progress("connecting", 0, definitions.length, "Connecting to official rates and macro feeds...");
@@ -600,7 +626,7 @@
       funding: values.nyFed?.funding || previous?.funding || [],
       fx, bankRates, moneyMarket,
       inflation: mergedInflation, labour: mergedLabour, realPolicy,
-      providers: Object.fromEntries(definitions.map(([key]) => [key, failures.some(item => item.key === key) ? "stale" : "live"]))
+      providers: Object.fromEntries(definitions.map(([key]) => [key, failures.some(item => item.key === key) ? "stale" : bundled.has(key) ? "snapshot" : "live"]))
     };
     payload.signals = deriveSignals(payload);
     progress("saving", definitions.length, definitions.length, "Rates and macro matrix assembled; saving in this browser...");

@@ -1,0 +1,71 @@
+name: Update data snapshots
+
+on:
+  schedule:
+    # Twice a day: before the US market opens, and after it closes.
+    - cron: "23 10,22 * * *"
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Which data to refresh
+        type: choice
+        default: all
+        options:
+          - all
+          - openinsider
+          - capitol
+          - committees
+          - rates
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sentinel-data-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out dashboard
+        uses: actions/checkout@v6
+        with:
+          # The branch tip, not the triggering commit, in case this run waited for another one.
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      # A failed source keeps its last good snapshot. Scheduled runs only turn red
+      # once that snapshot is too old; manual runs report any failure.
+      - name: Refresh snapshots
+        env:
+          SOURCE: ${{ inputs.source || 'all' }}
+          STRICT: ${{ github.event_name == 'workflow_dispatch' && '--strict' || '' }}
+        run: node scripts/update-data.mjs $STRICT "$SOURCE"
+
+      # Runs even if a source failed, so the sources that worked are still published.
+      - name: Publish refreshed snapshots
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/*.json
+          if git diff --cached --quiet; then
+            echo "Snapshots are unchanged."
+            exit 0
+          fi
+          git commit -m "Update data snapshots"
+          for attempt in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            echo "Push attempt $attempt failed; syncing with the remote branch."
+            sleep $((attempt * 5))
+            git pull --rebase || git rebase --abort || true
+          done
+          echo "::error::Could not push the refreshed snapshots."
+          exit 1

@@ -20,7 +20,7 @@ const COLLECTORS = {
     output: "data/openinsider.json"
   },
   capitol: {
-    label: "Capitol Trades",
+    label: "Congressional trades",
     script: "scripts/fetch-capitol-trades.mjs",
     output: "data/capitol-trades.json"
   },
@@ -30,6 +30,8 @@ const COLLECTORS = {
     output: "data/committee-memberships.json"
   }
 };
+
+const PUBLIC_FILES = new Set(["index.html", "browser-collectors.js", "macro-collectors.js"]);
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -200,7 +202,7 @@ function safeStaticPath(pathname) {
   catch { return null; }
   const relative = normalize(decoded === "/" ? "index.html" : decoded.replace(/^[/\\]+/, ""));
   const publicPath = relative.split(sep).join("/");
-  if (publicPath !== "index.html" && !publicPath.startsWith("data/")) return null;
+  if (!PUBLIC_FILES.has(publicPath) && !publicPath.startsWith("data/")) return null;
   const absolute = resolve(ROOT, relative);
   return absolute === ROOT || absolute.startsWith(`${ROOT.endsWith(sep) ? ROOT.slice(0, -1) : ROOT}${sep}`) ? absolute : null;
 }

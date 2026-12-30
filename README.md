@@ -26,7 +26,7 @@ Opening the file through a `file://` URL is not recommended because browsers com
 - Committee assignments: Wikipedia's MediaWiki API. A manual refresh reads the House and Senate indexes and every current committee roster while showing progress.
 - U.S. rates: official U.S. Treasury daily yield-curve XML plus the New York Fed's EFFR, SOFR, OBFR, TGCR, and BGCR reference-rate API.
 - Euro-area rates and macro: ECB policy-rate and modelled government yield-curve series, with Eurostat HICP and unemployment data.
-- Swedish rates and FX: Sveriges Riksbank policy-rate, government-bond, and SEK exchange-rate series. The browser uses the corrected Riksbank proxy route first, with official BIS policy-rate and ECB/Eurostat FX and yield fallbacks so a blocked Riksbank CORS response does not blank the Swedish board.
+- Swedish rates and FX: Sveriges Riksbank policy-rate, government-bond, and SEK exchange-rate series. Official BIS policy-rate and ECB/Eurostat FX and yield series act as fallbacks.
 - Household transmission: official ECB new-business mortgage rates for Sweden and the euro area, plus Sweden's 3-month money-market rate and mortgage-to-policy transmission signals.
 - U.S. inflation and labour: CPI from FRED at the Federal Reserve Bank of St. Louis, with seasonally adjusted monthly unemployment from Eurostat's comparable international table. Each route is optional and preserves its last successful browser value if it times out.
 
@@ -38,13 +38,25 @@ The congressional table keeps all buy and sell disclosures in the 90-day window,
 
 ## Optional local collector service
 
-Node.js 22 or newer and Chrome or Edge are required for the original all-page Capitol Trades scraper:
+Requires Node.js 22 or newer:
 
 ```bash
 npm start
 ```
 
-Then open `http://localhost:4173`. If a browser collector fails, the UI will try this local API when it is available. The service can still run the original OpenInsider HTML scraper, Chromium-based Capitol Trades scraper, and MediaWiki roster collector. Successful server runs update the JSON files under `data/` atomically.
+Then open `http://localhost:4173`. If a browser collector fails, the UI will try this local API when it is available. The service runs the OpenInsider HTML scraper, CapitolExposed API collector, and MediaWiki roster collector. Successful server runs update the JSON files under `data/` atomically.
+
+## Scheduled snapshots
+
+The **Update data snapshots** workflow refreshes every file under `data/` twice a day, at 10:23 and 22:23 UTC, in a single commit. To refresh sooner, open **Actions → Update data snapshots → Run workflow** and pick one source or all of them. Locally, use `npm run refresh` or `npm run refresh -- capitol`.
+
+- Temporary network errors, timeouts, and rate limits are retried with increasing delays.
+- Sources are independent. If one fails or returns invalid data, its last good snapshot stays in place and the others still update.
+- A failed source shows as a warning on the run. A scheduled run only fails once that snapshot is more than 3 days old (30 days for committee rosters). A manual run fails on any error.
+
+The Treasury, Riksbank, and FRED feeds do not allow direct browser reads, so the same workflow bundles them in `data/rates.json`. The dashboard uses that copy before trying public CORS proxies and labels those providers "snapshot".
+
+Congressional trades come from CapitolExposed because capitoltrades.com blocks automated access. CapitolExposed publishes some House filings late or not at all, so the list can be incomplete, and it provides no price, sector, or date-of-birth fields.
 
 ## Verification
 
@@ -52,4 +64,4 @@ Then open `http://localhost:4173`. If a browser collector fails, the UI will try
 npm test
 ```
 
-This checks all JavaScript, validates the bundled datasets, and runs the local server smoke test. Additional Playwright scripts under `scripts/` cover static/no-API startup and end-to-end browser collection when Playwright is available.
+This checks all JavaScript, validates the bundled datasets, tests the collectors' retry and rollback behaviour offline, and runs the local server smoke test. Additional Playwright scripts under `scripts/` cover static/no-API startup and end-to-end browser collection when Playwright is available.

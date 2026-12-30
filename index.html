@@ -593,7 +593,7 @@
           <div class="live-job-message" data-job-message>Ready to fetch directly from the website.</div>
         </div>
         <div class="live-job-row" data-live-job="capitol">
-          <div class="live-job-heading"><span>Capitol Trades</span><span class="live-job-status" data-job-status>Waiting</span></div>
+          <div class="live-job-heading"><span>Congress Trades</span><span class="live-job-status" data-job-status>Waiting</span></div>
           <div class="live-job-track"><div class="live-job-bar" data-job-bar></div></div>
           <div class="live-job-message" data-job-message>Ready to fetch every results page.</div>
         </div>
@@ -852,8 +852,8 @@ const SECTION_GUIDES = {
     chain: ["Insider purchase cluster", "Management conviction may be higher", "Investor attention ↑", "Price impact uncertain"]
   },
   congressional: {
-    source: "https://www.capitoltrades.com/trades",
-    sourceLabel: "Capitol Trades",
+    source: "https://www.capitolexposed.com/trades",
+    sourceLabel: "CapitolExposed",
     summary: "Congressional disclosures show reported transactions, often as value ranges and with a permitted filing delay.",
     points: [
       "Published dates are not trade dates; use the reporting gap and owner field when interpreting the event.",
@@ -1030,12 +1030,12 @@ const Network = {
 
   async fetchCongressionalData() {
     if (this.congressionalCache && Date.now() - this.congressionalCacheTime < 600000) return this.congressionalCache;
-    sentinel.log(`[CONGRESS] Loading every 90-day Capitol Trades page...`, "INFO");
+    sentinel.log(`[CONGRESS] Loading the 90-day congressional trade snapshot...`, "INFO");
     const res = await fetch(`${TARGETS.congressional}?v=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`Capitol Trades snapshot HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`Congressional trade snapshot HTTP ${res.status}`);
     const json = await res.json();
     if (!json?.source?.fetchedAt || !Array.isArray(json.trades) || json.trades.length < 100) {
-      throw new Error("Capitol Trades snapshot is incomplete.");
+      throw new Error("Congressional trade snapshot is incomplete.");
     }
     this.congressionalCache = json;
     this.congressionalCacheTime = Date.now();
@@ -1921,7 +1921,8 @@ const sentinel = {
 
       const { quotes = [], source = null } = futuresResult.status === "fulfilled" ? futuresResult.value : {};
       const compiledMatrix = {
-        ...(previousMatrix || {}),
+        // Read the state now: another source may have refreshed while these requests were running.
+        ...(State.rawJSON || previousMatrix || {}),
         ...(cnnResult.status === "fulfilled" ? cnnResult.value : {}),
         ...(source ? {
           futures_source: source,
