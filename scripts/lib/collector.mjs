@@ -1,4 +1,4 @@
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -19,17 +19,62 @@ export function isMainModule(moduleURL) {
 }
 
 /** Write through a temporary file so a crash can never leave a half-written snapshot. */
-export async function saveDataset(fileName, payload) {
+export async function saveDataset(fileName, payload, { compact = false } = {}) {
   const outputPath = resolve(DATA_DIRECTORY, fileName);
   const temporaryPath = `${outputPath}.${process.pid}.tmp`;
   await mkdir(DATA_DIRECTORY, { recursive: true });
   try {
-    await writeFile(temporaryPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+    await writeFile(temporaryPath, `${JSON.stringify(payload, null, compact ? 0 : 2)}\n`, "utf8");
     await rename(temporaryPath, outputPath);
   } finally {
     await rm(temporaryPath, { force: true }).catch(() => {});
   }
   return outputPath;
+}
+
+export function readDataset(fileName) {
+  return readFile(resolve(DATA_DIRECTORY, fileName), "utf8").then(JSON.parse).catch(() => null);
+}
+
+/** Run tasks with a limit on how many are active; resolves like Promise.allSettled. */
+export async function settleAll(tasks, concurrency = 4) {
+  const results = new Array(tasks.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, tasks.length) }, async () => {
+    while (next < tasks.length) {
+      const index = next;
+      next += 1;
+      try { results[index] = { status: "fulfilled", value: await tasks[index]() }; }
+      catch (reason) { results[index] = { status: "rejected", reason }; }
+    }
+  }));
+  return results;
+}
+
+/**
+ * Load independent feeds. A failed feed keeps its previous copy, including the time that copy was
+ * fetched; one that has never worked is left out and listed in `missing`.
+ */
+export async function collectFeeds(loaders, previousFeeds = {}, { now = new Date(), concurrency = 4 } = {}) {
+  const names = Object.keys(loaders);
+  const results = await settleAll(names.map(name => () => loaders[name](now, previousFeeds?.[name])), concurrency);
+  const feeds = {};
+  const missing = [];
+  results.forEach((result, index) => {
+    const name = names[index];
+    if (result.status === "fulfilled") {
+      feeds[name] = { fetchedAt: now.toISOString(), ...result.value };
+      return;
+    }
+    const previous = previousFeeds?.[name];
+    const message = `${name} failed; ${previous ? `keeping its copy from ${previous.fetchedAt}` : "it has no saved copy"}. ${result.reason.message}`.replace(/\s+/g, " ");
+    console.log(process.env.GITHUB_ACTIONS ? `::warning title=${name}::${message}` : `WARNING: ${message}`);
+    if (previous) feeds[name] = previous;
+    else missing.push(name);
+  });
+  const failed = results.filter(result => result.status === "rejected");
+  if (failed.length === names.length) throw new Error(`Every feed failed. ${failed[0].reason.message}`);
+  return { feeds, missing };
 }
 
 /** Throw this from a `parse` callback when the response is a temporary condition worth retrying. */

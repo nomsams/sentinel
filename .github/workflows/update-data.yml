@@ -16,6 +16,8 @@ on:
           - capitol
           - committees
           - rates
+          - economy
+          - internet
 
 permissions:
   contents: write
@@ -45,6 +47,8 @@ jobs:
       - name: Refresh snapshots
         env:
           SOURCE: ${{ inputs.source || 'all' }}
+          # Only raises GitHub's own search limit; the job reads public totals.
+          GITHUB_TOKEN: ${{ github.token }}
           STRICT: ${{ github.event_name == 'workflow_dispatch' && '--strict' || '' }}
         run: node scripts/update-data.mjs $STRICT "$SOURCE"
 

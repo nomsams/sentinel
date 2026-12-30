@@ -31,7 +31,7 @@ const COLLECTORS = {
   }
 };
 
-const PUBLIC_FILES = new Set(["index.html", "browser-collectors.js", "macro-collectors.js", "crypto-collectors.js"]);
+const PUBLIC_FILES = new Set(["index.html", "browser-collectors.js", "macro-collectors.js", "feed-loader.js", "crypto-collectors.js", "insight-collectors.js", "insight-boards.js"]);
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",

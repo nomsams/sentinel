@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FRED_SERIES } from "./fetch-economy.mjs";
 import { isMainModule } from "./lib/collector.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -51,7 +52,39 @@ function validateRates(rates) {
   return `${Object.keys(rates.feeds).length} official rate feeds`;
 }
 
+function validateEconomy(economy) {
+  assert(validTimestamp(economy.source?.fetchedAt), "Economy fetchedAt is invalid");
+  const { auctions, ...series } = economy.feeds || {};
+  assert.deepEqual(Object.keys(series).sort(), Object.keys(FRED_SERIES).sort(), "The economy snapshot must contain every FRED series");
+  for (const [name, feed] of Object.entries(series)) {
+    assert(feed.points?.length >= 12, `${name} has too few observations`);
+    assert(feed.points.every(([date, value], index) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(value) && (!index || date > feed.points[index - 1][0])), `${name} contains an invalid observation`);
+  }
+  assert(auctions?.recent?.length >= 3, "The auction feed has too few results");
+  assert([...auctions.recent, ...auctions.upcoming].every(row => row.security && /^\d{4}-\d{2}-\d{2}$/.test(row.date)), "The auction feed contains an incomplete row");
+  return `${Object.keys(series).length} economic series, ${auctions.upcoming.length} upcoming and ${auctions.recent.length} recent auctions`;
+}
+
+function validateInternet(internet) {
+  assert(validTimestamp(internet.source?.fetchedAt), "Internet activity fetchedAt is invalid");
+  const feeds = internet.feeds || {};
+  // These sites are unofficial extras, so the board works with whichever ones are available.
+  const checks = {
+    steam: feed => feed.online > 0 && feed.hourly?.length >= 24 && feed.games?.length >= 5,
+    github: feed => feed.newestId > 1e9 && feed.daily?.length >= 1,
+    trends: feed => Object.values(feed.regions || {}).length > 0 && Object.values(feed.regions).every(items => items.length && items.every(item => item.title)),
+    sites: feed => feed.ranks?.length >= 5 && feed.ranks.every(site => site.rank > 0),
+    pornhub: feed => feed.reports?.length > 0 && feed.reports.every(report => report.title && report.url.startsWith("https://www.pornhub.com/insights/"))
+  };
+  const names = Object.keys(feeds);
+  assert(names.length >= 2, "The internet snapshot has too few feeds");
+  for (const name of names) assert(validTimestamp(feeds[name].fetchedAt) && checks[name]?.(feeds[name]), `The ${name} feed is incomplete`);
+  return `${names.length} internet activity feeds (${names.join(", ")})`;
+}
+
 const VALIDATORS = {
+  "economy.json": validateEconomy,
+  "internet.json": validateInternet,
   "rates.json": validateRates,
   "openinsider.json": validateOpenInsider,
   "capitol-trades.json": validateCapitol,

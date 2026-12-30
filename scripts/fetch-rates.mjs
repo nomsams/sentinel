@@ -2,9 +2,7 @@
  * Bundles official rate feeds that browsers cannot read directly because the providers send no CORS
  * headers. Responses are stored as received so macro-collectors.js can parse them like live ones.
  */
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import { fetchWithRetry, isMainModule, reportProgress, saveDataset } from "./lib/collector.mjs";
+import { collectFeeds, fetchWithRetry, isMainModule, readDataset, reportProgress, saveDataset } from "./lib/collector.mjs";
 
 const TREASURY_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=";
 const RIKSBANK_URL = "https://api.riksbank.se/swea/v1/Observations/Latest/ByGroup/";
@@ -41,32 +39,19 @@ async function fetchInflation(now) {
 }
 
 const FEEDS = {
-  treasury: fetchTreasury,
+  treasury: now => fetchTreasury(now),
   riksPolicy: () => fetchRiksbank(2),
   riksCurve: () => fetchRiksbank(7),
   riksFX: () => fetchRiksbank(130),
-  usInflation: fetchInflation
+  usInflation: now => fetchInflation(now)
 };
 
 async function main() {
   const now = new Date();
   const names = Object.keys(FEEDS);
-  const previous = await readFile(fileURLToPath(new URL("../data/rates.json", import.meta.url)), "utf8").then(JSON.parse).catch(() => null);
   reportProgress("connecting", 0, names.length, "Requesting official rate feeds…");
-  const results = await Promise.allSettled(names.map(name => FEEDS[name](now)));
-
-  const feeds = {};
-  results.forEach((result, index) => {
-    const name = names[index];
-    if (result.status === "fulfilled") {
-      feeds[name] = { fetchedAt: now.toISOString(), ...result.value };
-      return;
-    }
-    if (!previous?.feeds?.[name]) throw result.reason;
-    console.warn(`${name} failed; keeping its copy from ${previous.feeds[name].fetchedAt}. ${result.reason.message}`);
-    feeds[name] = previous.feeds[name];
-  });
-  if (results.every(result => result.status === "rejected")) throw new Error(`Every rate feed failed. ${results[0].reason.message}`);
+  const { feeds, missing } = await collectFeeds(FEEDS, (await readDataset("rates.json"))?.feeds, { now, concurrency: names.length });
+  if (missing.length) throw new Error(`No usable copy of: ${missing.join(", ")}.`);
 
   // Dated by the oldest feed, so one that stops updating is eventually reported as stale.
   const fetchedAt = Object.values(feeds).map(feed => feed.fetchedAt).sort()[0];

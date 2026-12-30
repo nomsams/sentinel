@@ -5,12 +5,17 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { fetchWithRetry, RetryableError } from "./lib/collector.mjs";
+import { collectFeeds, fetchWithRetry, RetryableError } from "./lib/collector.mjs";
 import { collectTrades, normalizeTrade } from "./fetch-capitol-trades.mjs";
 import { extractMembers } from "./fetch-committee-memberships.mjs";
+import { normalizeAuction, parseFredCSV } from "./fetch-economy.mjs";
+import { daysToFetch, mergeHourly, parseTrends } from "./fetch-internet.mjs";
 import { fetchTreasury } from "./fetch-rates.mjs";
 import { SOURCES, updateSource } from "./update-data.mjs";
+import "../feed-loader.js";
 import "../crypto-collectors.js";
+import "../insight-collectors.js";
+import "../insight-boards.js";
 
 const dataDirectory = resolve(fileURLToPath(new URL("../data", import.meta.url)));
 const fast = { baseDelayMs: 5, timeoutMs: 300 };
@@ -225,6 +230,114 @@ test("keeps the last good crypto values and dates them", async t => {
 
   state.blocked = [""];
   await assert.rejects(collectCrypto(first, { now: minutes(90) }), /No crypto feed could be reached/);
+});
+
+test("a failed feed inside a snapshot keeps its dated copy", async () => {
+  const now = new Date("2026-12-30T10:00:00Z");
+  const previous = { broken: { fetchedAt: "2026-12-29T10:00:00Z", value: 1 } };
+  const fail = () => { throw new Error("offline"); };
+  const { feeds, missing } = await collectFeeds({ working: () => ({ value: 2 }), broken: fail, fresh: fail }, previous, { now });
+  assert.deepEqual(feeds, { working: { fetchedAt: now.toISOString(), value: 2 }, broken: previous.broken });
+  assert.deepEqual(missing, ["fresh"]);
+  await assert.rejects(collectFeeds({ broken: fail }, previous, { now }), /Every feed failed/);
+});
+
+test("reads economic series and auction results", () => {
+  const rows = Array.from({ length: 12 }, (_, index) => `2026-01-${String(index + 10)},${index}`);
+  const points = parseFredCSV(`observation_date,VIXCLS\n2026-01-01,\n2026-01-02,.\n${rows.join("\n")}\n`, "VIXCLS");
+  assert.deepEqual([points.length, points[0]], [12, ["2026-01-10", 0]]);
+  assert.throws(() => parseFredCSV("<html>Busy</html>", "VIXCLS"), /unexpected document/);
+  const auction = normalizeAuction({ securityDescription: "2-Year Note", auctionDate: "2026-12-28T00:00:00", offeringAmount: "69000000000", highYield: "4.864", bidToCoverRatio: "2.47", subtotalCompetitiveParAwardedInsideOfOfferingAmount: "200", indirectBiddersCompetitiveParAwarded: "112" });
+  assert.deepEqual(auction, { security: "2-Year Note", date: "2026-12-28", amount: 69e9, rate: 4.864, rateType: "yield", bidToCover: 2.47, indirectShare: 56 });
+  assert.equal(normalizeAuction({ securityTerm: "4-Week", securityType: "Bill", auctionDate: "2026-12-31", offeringAmount: "" }).amount, null);
+});
+
+test("extends saved internet history without losing complete hours", () => {
+  const hour = 3600000;
+  const now = 1000 * 24 * hour;
+  const at = offset => now - offset * hour;
+  const readings = [[at(2) + 1, 10], [at(1), 20], [at(1) + 5, 40], [at(0), 50], [at(0), 0]];
+  assert.deepEqual(mergeHourly(readings, [[at(24 * 31), 1], [at(5), 7], [at(2), 9], [at(1), 99]], now), [[at(5), 7], [at(2), 9], [at(1), 30], [at(0), 50]]);
+  const saved = new Map([["2026-12-29", 1], ["2026-12-28", 1], ["2026-12-27", 1]]);
+  assert.deepEqual(daysToFetch(new Date("2026-12-30T10:00:00Z"), saved, 3), ["2026-12-29", "2026-12-28", "2026-12-26"]);
+});
+
+test("reads Google Trends, largest first, and keeps only secure links", () => {
+  const item = (title, traffic, url) => `<item><title>${title}</title><ht:approx_traffic>${traffic}</ht:approx_traffic><ht:news_item><ht:news_item_title>News &amp;#39;x&amp;#39;</ht:news_item_title><ht:news_item_url>${url}</ht:news_item_url></ht:news_item></item>`;
+  const trends = parseTrends(`<rss>${item("a &amp; b", "200+", "javascript:alert(1)")}${item("big", "2,000+", "https://example.com/")}</rss>`);
+  assert.deepEqual(trends.map(trend => [trend.title, trend.traffic, trend.url]), [["big", "2,000+", "https://example.com/"], ["a & b", "200+", null]]);
+  assert.throws(() => parseTrends("<rss></rss>"), /no searches/);
+});
+
+const boardTools = {
+  escapeHTML: value => String(value ?? "").replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`),
+  formatMacroDate: value => String(value).slice(0, 10), formatSignedPercent: value => `${value}%`, changeTone: () => "",
+  feedTile: (feed, label, build) => feed.data ? `[${label}: ${build(feed.data).value}]` : `[${label}: none]`
+};
+
+function mockInsightFeeds(t) {
+  const day = 86400000;
+  const now = Date.parse("2026-12-30T12:00:00Z");
+  const date = offset => new Date(now - offset * day).toISOString().slice(0, 10);
+  const state = { now, blocked: [], snapshots: {} };
+  const position = (code, offset, long) => ({ code, date: `${date(offset)}T00:00:00.000`, total: "1000", long: String(long), short: "100" });
+  // Two reports in one week, as happens around holidays; the change must skip the newest one's neighbour.
+  const history = code => [...Array.from({ length: 30 }, (_, index) => position(code, 30 * 7 - index * 7 + 9, 100 + index)), position(code, 11, 300), position(code, 9, 200)];
+  const daily = Array.from({ length: 10 }, (_, index) => ({ offset: 10 - index, value: index === 9 ? 200 : 100 }));
+  const responses = {
+    "gpe5-46if": ["13874A", "209742", "239742", "1170E1", "042601", "043602"].flatMap(history),
+    "72hh-3qpy": ["067651", "088691", "084691", "085692"].flatMap(history),
+    "debt_to_penny": { data: Array.from({ length: 375 }, (_, index) => ({ record_date: date(375 - index), tot_pub_debt_out_amt: String(40e12 + index * 1e9), debt_held_public_amt: "30000000000000" })) },
+    "avg_interest_rates": { data: [{ record_date: "2026-11-30", avg_interest_rate_amt: "3.5" }] },
+    "npmjs.org": { downloads: daily.map(({ offset, value }) => ({ day: date(offset), downloads: value })) },
+    "aggregate/all-projects": { items: daily.map(({ offset, value }) => ({ timestamp: `${date(offset).replaceAll("-", "")}00`, views: value })) },
+    "top/en.wikipedia/all-access/2026/12/28": { items: [{ year: "2026", month: "12", day: "28", articles: [{ article: "Main_Page", views: 9 }, { article: "Special:Search", views: 8 }, { article: "Avengers:_Doomsday", views: 7 }] }] }
+  };
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async url => {
+    if (state.blocked.some(part => url.includes(part))) return { ok: false, status: 503 };
+    if (url.startsWith("./data/")) return { ok: true, json: async () => state.snapshots[url.slice(7)] };
+    const key = Object.keys(responses).find(part => url.includes(part));
+    return key ? { ok: true, json: async () => responses[key] } : { ok: false, status: 404 };
+  };
+  return state;
+}
+
+test("reads positions, debt, and web activity", async t => {
+  const state = mockInsightFeeds(t);
+  state.snapshots = { "economy.json": { feeds: { vix: {} } }, "internet.json": { feeds: { steam: {} } } };
+  const { SentinelInsights } = globalThis;
+  const [economy, internet] = await Promise.all([SentinelInsights.economy(null, () => {}, { now: state.now }), SentinelInsights.internet(null, () => {}, { now: state.now })]);
+  assert.deepEqual([economy.source.failures, internet.source.failures], [[], []]);
+  const [stock] = economy.feeds.positions.data.markets;
+  assert.deepEqual([stock.name, stock.net, stock.change, stock.share, stock.low, stock.high, stock.rangePosition], ["S&P 500", 100, 71, 10, 0, 200, 50]);
+  assert.equal(economy.feeds.debt.data.added, 364e9);
+  assert.equal(economy.feeds.interest.data.rate, 3.5);
+  assert.equal(internet.feeds.npm.data.at(-1).y, 200);
+  assert.deepEqual([internet.feeds.articles.data.date, internet.feeds.articles.data.articles.map(item => item.title)], ["2026-12-28", ["Avengers: Doomsday"]]);
+});
+
+test("draws every board from the bundled snapshots, and without them", async t => {
+  const state = mockInsightFeeds(t);
+  const { SentinelInsights, SentinelBoards } = globalThis;
+  state.snapshots = Object.fromEntries(await Promise.all(["economy.json", "internet.json"].map(async file => [file, JSON.parse(await readFile(join(dataDirectory, file), "utf8"))])));
+  const trend = { title: "<img src=x onerror=alert(1)>", traffic: "200+", headline: "News", url: "https://example.com/" };
+  state.snapshots["internet.json"].feeds.trends = { fetchedAt: new Date().toISOString(), url: "https://trends.google.com/trending", regions: { SE: [trend], US: [trend] } };
+  const collect = async () => ({ economy: await SentinelInsights.economy(null, () => {}, { now: state.now }), internet: await SentinelInsights.internet(null, () => {}, { now: state.now }) });
+  const draw = ({ economy, internet }) => Object.fromEntries(["stress", "positions", "debt", "internet"].map(name => [name, SentinelBoards[name](name === "internet" ? internet : economy, boardTools).html]));
+  const full = draw(await collect());
+  for (const [name, html] of Object.entries(full)) assert(!/: none\]|undefined|NaN|\[object/.test(html), `${name} board has a gap: ${html.match(/.{60}(: none\]|undefined|NaN|\[object).{20}/)?.[0]}`);
+  assert.match(full.stress, /Warning lights: \d of 5 on/);
+  assert(!full.internet.includes("<img"), "Text from other sites must be escaped");
+
+  state.blocked = ["./data/", "gpe5-46if"];
+  const partial = draw(await collect());
+  assert.match(partial.stress, /VIX|Stock volatility: none/);
+  assert.match(partial.positions, /unavailable right now/);
+  assert.match(partial.debt, /US government debt: \$40\.37T/);
+  assert.match(partial.internet, /Steam users online: none/);
+  for (const html of Object.values(partial)) assert(!/undefined|NaN/.test(html));
 });
 
 test("a failed source keeps its snapshot and only becomes stale past its limit", async t => {

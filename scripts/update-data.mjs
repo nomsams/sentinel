@@ -2,7 +2,7 @@
  * Refreshes the bundled snapshots. Each source runs in isolation: when one fails, its last good
  * snapshot is kept and the others still update.
  *
- *   node scripts/update-data.mjs [--strict] [all | openinsider | capitol | committees | rates ...]
+ *   node scripts/update-data.mjs [--strict] [all | openinsider | capitol | committees | rates | economy | internet ...]
  *
  * Exit code 1 means a source needs attention: it failed and its snapshot is older than the limit
  * below. With --strict (used for manual runs) any failure exits 1.
@@ -22,6 +22,8 @@ export const SOURCES = {
   openinsider: { label: "OpenInsider", script: "scripts/fetch-openinsider.mjs", file: "openinsider.json", maxAgeHours: 3 * DAY_HOURS },
   capitol: { label: "Congressional trades", script: "scripts/fetch-capitol-trades.mjs", file: "capitol-trades.json", maxAgeHours: 3 * DAY_HOURS },
   rates: { label: "Official rates", script: "scripts/fetch-rates.mjs", file: "rates.json", maxAgeHours: 3 * DAY_HOURS },
+  economy: { label: "Economy and auctions", script: "scripts/fetch-economy.mjs", file: "economy.json", maxAgeHours: 3 * DAY_HOURS },
+  internet: { label: "Internet activity", script: "scripts/fetch-internet.mjs", file: "internet.json", maxAgeHours: 7 * DAY_HOURS },
   // Rosters change rarely, and Wikipedia is reorganised for weeks when a new Congress starts.
   committees: { label: "Committee memberships", script: "scripts/fetch-committee-memberships.mjs", file: "committee-memberships.json", maxAgeHours: 30 * DAY_HOURS }
 };

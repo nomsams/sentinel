@@ -2,31 +2,17 @@
 (function attachSentinelCrypto(global) {
   "use strict";
 
-  const REQUEST_TIMEOUT_MS = 12000;
-  const MINUTE = 60 * 1000;
-  const HOUR = 60 * MINUTE;
+  const { route, number, percentChange } = global.SentinelFeeds;
+  const HOUR = 60 * 60 * 1000;
   const DAY = 24 * HOUR;
-  // A brief outage of the first provider keeps its value this long before a backup replaces it,
-  // so one rate-limited request does not make the numbers jump between providers.
-  const BACKUP_GRACE_MS = 10 * MINUTE;
   const COIN_COUNT = 50;
   const TREND_POINTS = 42;
   const HISTORY_DAYS = 350;
-
-  function number(value) {
-    if (value === null || value === undefined || value === "") return null;
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
 
   function positive(value, label) {
     const parsed = number(value);
     if (parsed === null || parsed <= 0) throw new Error(`${label} is missing`);
     return parsed;
-  }
-
-  function percentChange(current, earlier) {
-    return number(current) !== null && number(earlier) > 0 ? (current / earlier - 1) * 100 : null;
   }
 
   function thin(values, count) {
@@ -156,7 +142,6 @@
     return { value: latest.tvl, date: new Date(latest.date * 1000).toISOString(), change7d: percentChange(latest.tvl, before(7)), change30d: percentChange(latest.tvl, before(30)) };
   }
 
-  const route = (provider, url, link, parse) => ({ provider, url, link, parse });
   const FEEDS = {
     coins: { label: "Coin prices", maxAge: 0, routes: [
       route("CoinGecko", `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${COIN_COUNT}&page=1&sparkline=true&price_change_percentage=1h,24h,7d`, "https://www.coingecko.com/", parseCoinGeckoCoins),
@@ -196,66 +181,13 @@
     ] }
   };
 
-  async function fetchJSON(url) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-    try {
-      const response = await fetch(url, { cache: "no-store", headers: { Accept: "application/json" }, signal: controller.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return await response.json();
-    } catch (error) {
-      throw error.name === "AbortError" ? new Error("timeout") : error;
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-
-  async function loadFeed(definition, previous, { force, now }) {
-    const age = previous?.data ? now - Date.parse(previous.updatedAt) : Infinity;
-    if (!force && age >= 0 && age < definition.maxAge) return { ...previous, status: "live", error: null };
-    const failures = [];
-    for (const [index, candidate] of definition.routes.entries()) {
-      if (index > 0 && previous?.provider === definition.routes[0].provider && age < BACKUP_GRACE_MS) break;
-      try {
-        const data = candidate.parse(await fetchJSON(candidate.url));
-        return { data, provider: candidate.provider, link: candidate.link, updatedAt: new Date(now).toISOString(), status: "live", error: null };
-      } catch (error) {
-        failures.push(`${candidate.provider}: ${error.message}`);
-      }
-    }
-    const error = failures.join("; ");
-    return previous?.data ? { ...previous, status: "saved", error } : { data: null, provider: null, link: definition.routes[0].link, updatedAt: null, status: "unavailable", error };
-  }
-
   function summarize(feeds) {
     const coins = (feeds.coins.data || []).filter(coin => !coin.pegged && coin.change24h !== null);
     return { breadth: coins.length ? { rising: coins.filter(coin => coin.change24h > 0).length, total: coins.length } : null };
   }
 
-  async function collect(previous, progress = () => {}, { force = false, now = Date.now() } = {}) {
-    const keys = Object.keys(FEEDS);
-    let finished = 0;
-    progress("fetching", 0, keys.length, "Refreshing crypto feeds…");
-    const loaded = await Promise.all(keys.map(async key => {
-      const feed = await loadFeed(FEEDS[key], previous?.feeds?.[key], { force, now });
-      finished += 1;
-      progress("fetching", finished, keys.length, "Refreshing crypto feeds…");
-      return [key, { ...feed, label: FEEDS[key].label }];
-    }));
-    const feeds = Object.fromEntries(loaded);
-    const failures = loaded.filter(([, feed]) => feed.status !== "live").map(([key, feed]) => ({ key, label: feed.label, message: feed.error }));
-    if (failures.length === keys.length) throw new Error(`No crypto feed could be reached (${failures[0].message}).`);
-    const payload = {
-      source: { fetchedAt: new Date(now).toISOString(), feedCount: keys.length, liveCount: keys.length - failures.length, failures },
-      feeds, ...summarize(feeds)
-    };
-    try {
-      if (!global.SentinelBrowser?.store) throw new Error("IndexedDB helper is unavailable.");
-      await global.SentinelBrowser.store.put("crypto", payload);
-    } catch (error) {
-      payload.source.storageWarning = error.message;
-    }
-    return payload;
+  function collect(previous, progress, options = {}) {
+    return global.SentinelFeeds.collect("crypto", FEEDS, previous, progress, { ...options, message: "Refreshing crypto feeds…", summarize });
   }
 
   global.SentinelCrypto = { collect, feedKeys: Object.keys(FEEDS) };

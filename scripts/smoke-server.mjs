@@ -48,7 +48,7 @@ try {
   assert.equal(index.status, 200);
   assert.match(await index.text(), /Market Sentinel/);
 
-  for (const asset of ["browser-collectors.js", "macro-collectors.js", "crypto-collectors.js"]) {
+  for (const asset of ["browser-collectors.js", "macro-collectors.js", "feed-loader.js", "crypto-collectors.js", "insight-collectors.js", "insight-boards.js"]) {
     assert.equal((await fetch(`${base}/${asset}`)).status, 200, `${asset} must be served; the dashboard depends on it`);
   }
 

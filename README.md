@@ -8,9 +8,9 @@ Publish the repository through GitHub Pages or any HTTPS static host and open `i
 
 - Dated bundled snapshots render immediately and remain visible if a live feed fails.
 - Successful browser refreshes are saved in IndexedDB and restored on the next visit.
-- Heavy website datasets are refreshed only when the user presses a refresh button. The lightweight rates matrix refreshes on first load, every 15 minutes while visible, and on demand. The crypto board does the same every 2 minutes.
-- Scheduled market, crypto, and rates refreshes can be turned off from the sidebar; that preference is remembered in the browser.
-- The sidebar lets users select any combination of market feeds, crypto, rates, corporate insiders, recent Congress trades, and committee rosters, or run any one source directly.
+- Heavy website datasets are refreshed only when the user presses a refresh button. The lightweight rates, economy, and internet-activity boards refresh on first load, every 15 minutes while visible, and on demand. The crypto board does the same every 2 minutes.
+- Scheduled refreshes can be turned off from the sidebar; that preference is remembered in the browser.
+- The sidebar lets users select any combination of market feeds, crypto, rates, economy, internet activity, corporate insiders, recent Congress trades, and committee rosters, or run any one source directly.
 - Each OpenInsider-style category has an independent refresh button, progress indicator, and status.
 - Congressional trades and Wikipedia committee rosters have separate manual refresh controls.
 - The sidebar and dashboard retain independent scrolling, including after network errors.
@@ -22,6 +22,10 @@ Opening the file through a `file://` URL is not recommended because browsers com
 - 48 continuous futures contracts, energy quotes, and the futures heatmap: TradingView scanner, refreshed every 60 seconds while the page is visible.
 - Fear & Greed and the equity heatmap: live network feeds when available. Their failure does not remove the other dashboards.
 - Crypto: prices for the 50 largest coins from CoinGecko, market totals from CoinPaprika, Bitcoin funding from Binance, daily Bitcoin prices from Coinbase, network fees from mempool.space, crypto Fear & Greed from Alternative.me, and stablecoin supply and DeFi locked value from DefiLlama. All are open-CORS and need no key, so nothing is added to the scheduled job.
+- Big trader positions: the CFTC's weekly Commitments of Traders reports, using leveraged funds for financial futures and managed money for commodities.
+- U.S. debt: the Treasury's Debt to the Penny and average interest rate datasets. Auction results come from TreasuryDirect through the scheduled job.
+- Market stress and jobs: twelve FRED series (volatility, bond spreads, financial conditions, jobless claims, unemployment, payrolls, job openings, the Sahm recession signal, sentiment, and petrol prices) through the scheduled job.
+- Internet activity: npm downloads and Wikipedia page views are read live. Steam, GitHub, Google Trends, Tranco site ranks, and Pornhub Insights report titles come from the scheduled job.
 - SEC Form 4 activity: Xoomar's open-CORS, no-key SEC feed. The browser derives cluster buys, latest buys, penny-stock buys, sales of at least $100,000, and latest trading lists from current filings.
 - Congressional trades: CapitolExposed's open-CORS API. The collector walks every 100-row page until it crosses the 90-day transaction-date boundary, then loads member records for party, chamber, and state.
 - Committee assignments: Wikipedia's MediaWiki API. A manual refresh reads the House and Senate indexes and every current committee roster while showing progress.
@@ -35,7 +39,15 @@ The rates board compares monetary-policy settings, government curves, 1-day/1-we
 
 The crypto board loads each feed separately. Prices, totals, funding, fees, and Bitcoin history have a backup provider, which takes over when the first one has failed for 10 minutes or has never loaded. A feed with no working provider keeps its last value in this browser and shows the time it is from. Prices, totals, funding, and fees refresh every 2 minutes; the other feeds refresh hourly or on demand. Stablecoins are hidden from the table by default and left out of the "coins rising" count.
 
-Dashboard order is sentiment first, a compact one-row WTI/Brent/natural-gas strip, market timelines and heatmaps, crypto, then the market-transmission map, rates, futures, insider, and congressional boards. Each major section includes a compact expandable interpretation guide and a direct source link; rates and macro sub-panels also explain the common causal chain behind the displayed indicators. These guides describe typical relationships and explicitly avoid treating correlation as certainty.
+The economy and internet-activity boards use the same loader. Some of their figures need care:
+
+- **Steam hours played** is an estimate: average users online over 24 hours, times the share in a game when read, times 24. Valve does not publish the exact figure.
+- **GitHub repos ever created** is the newest repository number, which includes private and deleted repositories. GitHub's search does not return a complete count of public ones.
+- **Pornhub** publishes no live traffic figures, so the board shows its place in the Tranco ranking and links to its latest statistics reports.
+- **Steam history** starts with the two days Steam publishes and grows to 30 days as the scheduled job runs.
+- **Warning lights** on the stress board use common rules of thumb: VIX at 25, risky bond spread at 5 points, financial conditions above zero, jobless claims averaging 300,000 over four weeks, and the Sahm signal at 0.50.
+
+Dashboard order is sentiment first, a compact one-row WTI/Brent/natural-gas strip, market timelines and heatmaps, crypto, then the market-transmission map, rates, market stress and jobs, U.S. debt, futures, big trader positions, insider, congressional, and internet-activity boards. Each major section includes a compact expandable interpretation guide and a direct source link; rates and macro sub-panels also explain the common causal chain behind the displayed indicators. These guides describe typical relationships and explicitly avoid treating correlation as certainty.
 
 The congressional table keeps all buy and sell disclosures in the 90-day window, sortable columns, pagination, text/CSV exports, source links, and politician summary views. Committee membership is matched into those summaries.
 
@@ -55,9 +67,9 @@ The **Update data snapshots** workflow refreshes every file under `data/` twice 
 
 - Temporary network errors, timeouts, and rate limits are retried with increasing delays.
 - Sources are independent. If one fails or returns invalid data, its last good snapshot stays in place and the others still update.
-- A failed source shows as a warning on the run. A scheduled run only fails once that snapshot is more than 3 days old (30 days for committee rosters). A manual run fails on any error.
+- A failed source shows as a warning on the run. A scheduled run only fails once that snapshot is more than 3 days old (7 days for internet activity, 30 days for committee rosters). Inside the rates, economy, and internet snapshots, each feed also fails on its own and keeps its last dated copy. A manual run fails on any error.
 
-The Treasury, Riksbank, and FRED feeds do not allow direct browser reads, so the same workflow bundles them in `data/rates.json`. The dashboard uses that copy before trying public CORS proxies and labels those providers "snapshot".
+The Treasury, Riksbank, and FRED feeds do not allow direct browser reads, so the same workflow bundles them in `data/rates.json`. The dashboard uses that copy before trying public CORS proxies and labels those providers "snapshot". The same applies to the FRED and auction data in `data/economy.json` and the statistics in `data/internet.json`.
 
 Congressional trades come from CapitolExposed because capitoltrades.com blocks automated access. CapitolExposed publishes some House filings late or not at all, so the list can be incomplete, and it provides no price, sector, or date-of-birth fields.
 

@@ -16,8 +16,8 @@ try {
   const page = await browser.newPage();
   await page.goto(baseURL, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => {
-    const legacy = [...document.querySelectorAll('[data-live-job]:not([data-live-job="macro"]):not([data-live-job="crypto"]) [data-job-status]')];
-    return document.querySelectorAll("[data-live-job] [data-job-status]").length === 5
+    const legacy = [...document.querySelectorAll('[data-live-job]:is([data-live-job="openinsider"], [data-live-job="capitol"], [data-live-job="committees"]) [data-job-status]')];
+    return document.querySelectorAll("[data-live-job] [data-job-status]").length === 7
       && legacy.length === 3 && legacy.every(node => node.textContent === "SAVED");
   }, null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
