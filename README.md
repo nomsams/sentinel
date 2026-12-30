@@ -8,7 +8,7 @@ Publish the repository through GitHub Pages or any HTTPS static host and open `i
 
 - Dated bundled snapshots render immediately and remain visible if a live feed fails.
 - Successful browser refreshes are saved in IndexedDB and restored on the next visit.
-- Heavy website datasets are refreshed only when the user presses a refresh button. The lightweight rates, economy, and internet-activity boards refresh on first load, every 15 minutes while visible, and on demand. The crypto board does the same every 2 minutes.
+- Heavy website datasets are refreshed only when the user presses a refresh button. The lightweight market, rates, economy, internet-activity, and crypto boards refresh on first load, once an hour while the page is visible, and on demand. An update redraws only the sections whose data changed and keeps the reader's place on the page.
 - Scheduled refreshes can be turned off from the sidebar; that preference is remembered in the browser.
 - The sidebar lets users select any combination of market feeds, crypto, rates, economy, internet activity, corporate insiders, recent Congress trades, and committee rosters, or run any one source directly.
 - Each OpenInsider-style category has an independent refresh button, progress indicator, and status.
@@ -19,7 +19,7 @@ Opening the file through a `file://` URL is not recommended because browsers com
 
 ## Browser data sources
 
-- 48 continuous futures contracts, energy quotes, and the futures heatmap: TradingView scanner, refreshed every 60 seconds while the page is visible.
+- 48 continuous futures contracts, energy quotes, and the futures heatmap: TradingView scanner, refreshed once an hour while the page is visible.
 - Fear & Greed and the equity heatmap: live network feeds when available. Their failure does not remove the other dashboards.
 - Crypto: prices for the 50 largest coins from CoinGecko, market totals from CoinPaprika, Bitcoin funding from Binance, daily Bitcoin prices from Coinbase, network fees from mempool.space, crypto Fear & Greed from Alternative.me, and stablecoin supply and DeFi locked value from DefiLlama. All are open-CORS and need no key, so nothing is added to the scheduled job.
 - Big trader positions: the CFTC's weekly Commitments of Traders reports, using leveraged funds for financial futures and managed money for commodities.
@@ -37,7 +37,7 @@ Opening the file through a `file://` URL is not recommended because browsers com
 
 The rates board compares monetary-policy settings, government curves, 1-day/1-week/1-month changes, household borrowing rates, real policy rates, funding stress, SEK FX, inflation, unemployment, cross-country policy/yield gaps, and derived regime signals. Every value box exposes source dates and underlying values on hover or keyboard focus, includes a direct source button, and the full matrix can be exported as text or CSV.
 
-The crypto board loads each feed separately. Prices, totals, funding, fees, and Bitcoin history have a backup provider, which takes over when the first one has failed for 10 minutes or has never loaded. A feed with no working provider keeps its last value in this browser and shows the time it is from. Prices, totals, funding, and fees refresh every 2 minutes; the other feeds refresh hourly or on demand. Stablecoins are hidden from the table by default and left out of the "coins rising" count.
+The crypto board loads each feed separately. Prices, totals, funding, fees, and Bitcoin history have a backup provider, which takes over when the first one has failed for 10 minutes or has never loaded. A feed with no working provider keeps its last value in this browser and shows the time it is from. Every feed refreshes once an hour or on demand. Stablecoins are hidden from the table by default and left out of the "coins rising" count.
 
 The economy and internet-activity boards use the same loader. Some of their figures need care:
 

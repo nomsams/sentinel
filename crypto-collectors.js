@@ -5,6 +5,8 @@
   const { route, number, percentChange } = global.SentinelFeeds;
   const HOUR = 60 * 60 * 1000;
   const DAY = 24 * HOUR;
+  // Slightly under an hour, so the hourly refresh never finds a feed just too recent and skips it.
+  const HOURLY = 50 * 60 * 1000;
   const COIN_COUNT = 50;
   const TREND_POINTS = 42;
   const HISTORY_DAYS = 350;
@@ -166,17 +168,17 @@
       route("mempool.space", "https://mempool.space/api/v1/fees/recommended", "https://mempool.space/", json => ({ fast: positive(json?.fastestFee, "fee estimate"), hour: number(json.hourFee) })),
       route("Blockstream", "https://blockstream.info/api/fee-estimates", "https://blockstream.info/", json => ({ fast: positive(json?.["1"], "fee estimate"), hour: number(json["6"]) }))
     ] },
-    history: { label: "Bitcoin history", maxAge: HOUR, routes: [
+    history: { label: "Bitcoin history", maxAge: HOURLY, routes: [
       route("Coinbase", "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400", "https://www.coinbase.com/price/bitcoin", parseCoinbaseHistory),
       route("Kraken", "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440", "https://www.kraken.com/prices/bitcoin", parseKrakenHistory)
     ] },
-    sentiment: { label: "Crypto sentiment", maxAge: HOUR, routes: [
+    sentiment: { label: "Crypto sentiment", maxAge: HOURLY, routes: [
       route("Alternative.me", "https://api.alternative.me/fng/?limit=90", "https://alternative.me/crypto/fear-and-greed-index/", parseSentiment)
     ] },
-    stablecoins: { label: "Stablecoin supply", maxAge: HOUR, routes: [
+    stablecoins: { label: "Stablecoin supply", maxAge: HOURLY, routes: [
       route("DefiLlama", "https://stablecoins.llama.fi/stablecoins?includePrices=true", "https://defillama.com/stablecoins", parseStablecoins)
     ] },
-    tvl: { label: "DeFi locked value", maxAge: HOUR, routes: [
+    tvl: { label: "DeFi locked value", maxAge: HOURLY, routes: [
       route("DefiLlama", "https://api.llama.fi/v2/historicalChainTvl", "https://defillama.com/", parseTvl)
     ] }
   };

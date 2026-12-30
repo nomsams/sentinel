@@ -115,7 +115,7 @@
     /* ==========================================================================
        3. DASHBOARD & DATA VIZ
        ========================================================================== */
-    .dashboard-view { flex: 1; overflow-y: auto; background: var(--bg); position: relative; scroll-behavior: smooth; }
+    .dashboard-view { flex: 1; overflow-y: auto; background: var(--bg); position: relative; scroll-behavior: smooth; overflow-anchor: none; }
     
     .dashboard-grid {
       display: grid;
@@ -615,7 +615,7 @@
       <div class="refresh-master">
         <div class="refresh-master-copy">
           <div class="refresh-master-title">Automatic refresh</div>
-          <div class="refresh-master-status" id="autoRefreshStatus">Market 60 sec · crypto 2 min · the rest 15 min</div>
+          <div class="refresh-master-status" id="autoRefreshStatus">On · once an hour</div>
         </div>
         <div class="switch on" id="autoRefreshToggle" role="switch" aria-checked="true" tabindex="0" title="Turn scheduled refresh on or off"></div>
       </div>
@@ -822,11 +822,18 @@ const FUTURES_CONTRACTS =[
 const FUTURES_BY_SYMBOL = new Map(FUTURES_CONTRACTS.map((item, index) => [item.symbol, { ...item, index }]));
 const FUTURES_CATEGORY_ORDER =["Indices", "Energy", "Bonds", "Softs", "Metals", "Meats", "Grains", "Currencies"];
 const REFRESH_SOURCES = ["market", "crypto", "macro", "economy", "internet", "openinsider", "capitol", "committees"];
+const AUTO_REFRESH_MS = 60 * 60 * 1000;
+const SCROLL_IDLE_MS = 400;
+// Top to bottom. Every section is a card with one of these keys, so an update can replace it in place.
+const CARD_ORDER = [
+  "sentiment", "energy", "fear_and_greed_historical", "market_momentum_sp500", "stock_price_strength", "market_volatility_vix",
+  "futures_tm", "finviz_map", "crypto", "transmission", "macro", "stress", "debt", "futures_quotes", "positions", "openinsider", "congressional", "internet"
+];
 // Sources loaded feed by feed through SentinelFeeds, and the boards that draw them.
 const FEED_SOURCES = {
-  crypto: { label: "Crypto", intervalMinutes: 2, collect: (...args) => globalThis.SentinelCrypto.collect(...args) },
-  economy: { label: "Economy", intervalMinutes: 15, collect: (...args) => globalThis.SentinelInsights.economy(...args) },
-  internet: { label: "Internet activity", intervalMinutes: 15, collect: (...args) => globalThis.SentinelInsights.internet(...args) }
+  crypto: { label: "Crypto", collect: (...args) => globalThis.SentinelCrypto.collect(...args) },
+  economy: { label: "Economy", collect: (...args) => globalThis.SentinelInsights.economy(...args) },
+  internet: { label: "Internet activity", collect: (...args) => globalThis.SentinelInsights.internet(...args) }
 };
 const FEED_BOARDS = {
   crypto: { source: "crypto", title: "Crypto Markets", build: payload => sentinel.buildCryptoBoard(payload) },
@@ -1543,6 +1550,8 @@ class ChartEngine {
 const State = {
   rawJSON: null,
   macroData: null,
+  lastScroll: 0,
+  lastAutoRefresh: 0,
   feedData: { crypto: null, economy: null, internet: null },
   cryptoView: { sortKey: "rank", direction: "asc", query: "", showPegged: false, scrollTop: 0 },
   uiEngines: [],
@@ -1565,15 +1574,20 @@ const sentinel = {
       .finally(() => this.executePipeline({ silent: true }).then(() => this.restoreOrRefreshLiveSources()));
     this.initializeMacroData();
     Object.keys(FEED_SOURCES).forEach(source => this.initializeFeedSource(source));
-    this.autoRefreshTimer = window.setInterval(() => {
-      if (State.autoRefreshEnabled && !document.hidden && !State.refreshInFlight && State.liveSourcePromises.size === 0) this.executePipeline({ silent: true });
-    }, 60000);
-    this.macroRefreshTimer = window.setInterval(() => {
-      if (State.autoRefreshEnabled && !document.hidden && !State.liveSourcePromises.has("macro")) this.refreshMacroData({ silent: true }).catch(() => {});
-    }, 15 * 60 * 1000);
-    this.feedRefreshTimers = Object.entries(FEED_SOURCES).map(([source, { intervalMinutes }]) => window.setInterval(() => {
-      if (State.autoRefreshEnabled && !document.hidden) this.refreshFeedSource(source, { silent: true }).catch(() => {});
-    }, intervalMinutes * 60 * 1000));
+    // Captured, so scrolling inside a list counts as well.
+    document.getElementById('mainDashboard').addEventListener('scroll', () => { State.lastScroll = Date.now(); }, { capture: true, passive: true });
+    // Checked every minute, so a tab that was hidden catches up soon after it is opened again.
+    State.lastAutoRefresh = Date.now();
+    this.autoRefreshTimer = window.setInterval(() => this.autoRefresh(), 60 * 1000);
+  },
+
+  autoRefresh() {
+    if (!State.autoRefreshEnabled || document.hidden || State.refreshInFlight || State.liveSourcePromises.size) return;
+    if (Date.now() - State.lastAutoRefresh < AUTO_REFRESH_MS) return;
+    State.lastAutoRefresh = Date.now();
+    this.executePipeline({ silent: true });
+    this.refreshMacroData({ silent: true }).catch(() => {});
+    Object.keys(FEED_SOURCES).forEach(source => this.refreshFeedSource(source, { silent: true }).catch(() => {}));
   },
 
   loadRefreshPreferences() {
@@ -1592,7 +1606,7 @@ const sentinel = {
     if (!toggle || !status) return;
     toggle.classList.toggle('on', State.autoRefreshEnabled);
     toggle.setAttribute('aria-checked', String(State.autoRefreshEnabled));
-    status.textContent = State.autoRefreshEnabled ? "On · market 60 sec · crypto 2 min · rates, economy, internet 15 min" : "Off · manual refresh only";
+    status.textContent = State.autoRefreshEnabled ? "On · once an hour" : "Off · manual refresh only";
   },
 
   setAutoRefresh(enabled) {
@@ -1851,10 +1865,7 @@ const sentinel = {
     State.feedData[source] = payload;
     if (!State.rawJSON) return;
     State.rawJSON[source] = payload;
-    // Only this source's boards are redrawn, so a refresh does not disturb the rest of the page.
-    const boards = Object.keys(FEED_BOARDS).filter(id => FEED_BOARDS[id].source === source);
-    if (boards.every(id => document.querySelector(`[data-board="${id}"]`))) boards.forEach(id => this.renderFeedBoard(document.getElementById('dashboardGrid'), id));
-    else this.renderDashboard(State.rawJSON);
+    this.renderDashboard(State.rawJSON);
   },
 
   refreshFeedSource(source, { silent = false } = {}) {
@@ -2538,7 +2549,7 @@ const sentinel = {
     ], rows);
   },
 
-  renderEnergyStrip(grid, data, sourceMeta) {
+  renderEnergyStrip(data, sourceMeta) {
     const items = [
       { key: "oil_wti", title: "Crude Oil WTI", color: "#ff9f0a" },
       { key: "oil_brent", title: "Crude Oil Brent", color: "#ff9f0a" },
@@ -2567,10 +2578,10 @@ const sentinel = {
     const card = document.createElement('div');
     card.className = 'chart-card wide energy-strip-card has-guide';
     card.innerHTML = `<div class="chart-header"><div><div class="chart-title">Energy Benchmarks</div><div class="chart-rating">WTI · BRENT · NATURAL GAS · HOVER OR FOCUS FOR FULL VALUES</div></div></div><div class="energy-strip">${quotes}</div>${this.sectionGuide("energy")}`;
-    grid.appendChild(card);
+    this.placeCard("energy", card);
   },
 
-  renderTransmissionMap(grid, data) {
+  renderTransmissionMap(data) {
     const energyChanges = [data.oil_wti, data.oil_brent, data.natural_gas].map(item => Number(item?.change)).filter(Number.isFinite);
     const energyAverage = energyChanges.length ? energyChanges.reduce((sum, value) => sum + value, 0) / energyChanges.length : null;
     const fearScore = Number(data.fear_and_greed?.score);
@@ -2614,17 +2625,17 @@ const sentinel = {
       <div class="transmission-indicators">${indicators}</div>
       <div class="transmission-grid">${chains}</div>
       <div class="transmission-note"><strong>Read as a chain of pressure, not certainty.</strong> Correlation can weaken or reverse when a move is driven by supply, geopolitics, productivity, fiscal policy or positioning. Persistent, broad moves across several panels carry more information than a single daily change.</div>`;
-    grid.appendChild(card);
+    this.placeCard("transmission", card);
   },
 
-  renderMacroDashboard(grid, payload) {
+  renderMacroDashboard(payload) {
     const card = document.createElement('div');
     card.className = 'chart-card wide board-card macro-card has-guide';
     if (!payload) {
       card.innerHTML = `<div class="chart-header"><div><div class="chart-title">Global Rates & Macro Regime</div><div class="chart-rating">BROWSER-FIRST OFFICIAL DATA · NO LOCAL SERVER REQUIRED</div></div></div>
         ${this.sectionGuide("macro")}
         <div class="macro-empty">Connecting to U.S. Treasury, Federal Reserve, ECB, Eurostat, and Sveriges Riksbank feeds. Existing dashboard datasets remain independent while this loads.</div>`;
-      grid.appendChild(card);
+      this.placeCard("macro", card);
       return;
     }
     const fetched = new Date(payload.source?.fetchedAt);
@@ -2727,7 +2738,7 @@ const sentinel = {
         </div>
         <div class="insider-source"><span>${this.escapeHTML(String(payload.source?.successfulProviders || 0))}/${this.escapeHTML(String(payload.source?.providerCount || 0))} routes updated · hover or focus every box for source dates and underlying values</span><span>${sourceLinks}</span></div>
       </div>`;
-    grid.appendChild(card);
+    this.placeCard("macro", card);
     card.querySelector('[data-live-refresh="macro"]').addEventListener('click', () => this.refreshMacroData().catch(error => this.log(`[MACRO] ${error.message}`, "ERROR")));
     card.querySelectorAll('[data-macro-export]').forEach(button => button.addEventListener('click', () => this.exportMacroData(payload, button.dataset.macroExport)));
   },
@@ -2774,8 +2785,66 @@ const sentinel = {
     this.resizeObserver.observe(wrapper);
   },
 
-  /** Draw one board, replacing the previous copy in place when there is one. */
-  renderFeedBoard(grid, id) {
+  cardFor(key) {
+    return document.querySelector(`#dashboardGrid > [data-card="${key}"]`);
+  },
+
+  /** Put a card on the page, in place of its previous copy or at its position in CARD_ORDER. */
+  placeCard(key, card) {
+    const grid = document.getElementById('dashboardGrid');
+    card.dataset.card = key;
+    [...grid.children].filter(child => !child.dataset.card).forEach(child => child.remove());
+    const previous = this.cardFor(key);
+    if (previous) {
+      State.uiEngines = State.uiEngines.filter(engine => {
+        if (!previous.contains(engine.container)) return true;
+        this.resizeObserver.unobserve(engine.container);
+        return false;
+      });
+      previous.replaceWith(card);
+      return;
+    }
+    const position = CARD_ORDER.indexOf(key);
+    grid.insertBefore(card, [...grid.children].find(child => CARD_ORDER.indexOf(child.dataset.card) > position) || null);
+  },
+
+  /** Redraw a card only when the data it shows has changed. */
+  drawCard(key, inputs, draw) {
+    const previous = this.cardFor(key);
+    if (previous?.cardInputs?.length === inputs.length && inputs.every((input, index) => input === previous.cardInputs[index])) return;
+    draw();
+    const card = this.cardFor(key);
+    if (card) card.cardInputs = inputs;
+  },
+
+  /** Run an update without moving what the reader is looking at, on the page or inside a card. */
+  keepPlace(update) {
+    const view = document.getElementById('mainDashboard');
+    const cards = [...document.querySelectorAll('#dashboardGrid > [data-card]')];
+    const viewTop = view.getBoundingClientRect().top;
+    const anchor = view.scrollTop > 1 ? cards.find(card => card.getBoundingClientRect().bottom > viewTop + 1) : null;
+    const anchorTop = anchor?.getBoundingClientRect().top;
+    const kept = cards.map(card => ({
+      card, guideOpen: card.querySelector('.section-guide')?.open,
+      scrolled: [...card.querySelectorAll('*')].filter(node => node.classList.length && (node.scrollTop || node.scrollLeft)).map(node => {
+        const name = node.classList[0];
+        return { name, index: [...card.getElementsByClassName(name)].indexOf(node), top: node.scrollTop, left: node.scrollLeft };
+      })
+    }));
+    update();
+    kept.forEach(({ card, guideOpen, scrolled }) => {
+      const current = this.cardFor(card.dataset.card);
+      if (!current || current === card) return;
+      if (guideOpen && current.querySelector('.section-guide')) current.querySelector('.section-guide').open = true;
+      scrolled.forEach(({ name, index, top, left }) => current.getElementsByClassName(name)[index]?.scrollTo({ top, left, behavior: "instant" }));
+    });
+    const anchorNow = anchor && this.cardFor(anchor.dataset.card);
+    if (!anchorNow) return;
+    const moved = anchorNow.getBoundingClientRect().top - anchorTop;
+    if (Math.abs(moved) >= 1) view.scrollBy({ top: moved, behavior: "instant" });
+  },
+
+  renderFeedBoard(id) {
     const { source, title, build } = FEED_BOARDS[id];
     const payload = State.feedData[source];
     let board = null;
@@ -2790,21 +2859,9 @@ const sentinel = {
       <div class="chart-header"><div><div class="chart-title">${this.escapeHTML(title)}</div><div class="chart-rating">${this.escapeHTML(board?.subtitle || "")}</div></div>${board?.headline ? `<div class="chart-value">${this.escapeHTML(board.headline)}</div>` : ""}</div>
       ${this.sectionGuide(id)}
       ${board ? `<div class="macro-board">${board.html}</div>` : `<div class="macro-empty">This data is loading, or could not be reached.<br><br><button class="data-export-button" type="button" data-live-refresh="${source}">Refresh</button></div>`}`;
-    const existing = grid.querySelector(`[data-board="${id}"]`);
-    if (existing) {
-      State.uiEngines = State.uiEngines.filter(engine => {
-        if (!existing.contains(engine.container)) return true;
-        this.resizeObserver.unobserve(engine.container);
-        return false;
-      });
-      const searching = existing.contains(document.activeElement) && document.activeElement.matches('input[type="search"]');
-      const guideOpen = existing.querySelector('.section-guide')?.open;
-      existing.replaceWith(card);
-      if (guideOpen) card.querySelector('.section-guide').open = true;
-      if (searching) window.setTimeout(() => card.querySelector('input[type="search"]')?.focus({ preventScroll: true }), 0);
-    } else {
-      grid.appendChild(card);
-    }
+    const searching = this.cardFor(id)?.contains(document.activeElement) && document.activeElement.matches('input[type="search"]');
+    this.placeCard(id, card);
+    if (searching) window.setTimeout(() => card.querySelector('input[type="search"]')?.focus({ preventScroll: true }), 0);
     card.querySelectorAll(`[data-live-refresh="${source}"]`).forEach(button => button.addEventListener('click', () => {
       this.refreshFeedSource(source).catch(error => this.log(`[${source.toUpperCase()}] ${error.message}`, "ERROR"));
     }));
@@ -2868,7 +2925,7 @@ const sentinel = {
     const { feeds, source } = payload;
     // The header dates the prices themselves; other feeds may be newer or older.
     const priced = feeds.coins.updatedAt && new Date(feeds.coins.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    const priceStatus = !feeds.coins.data ? "PRICES UNAVAILABLE" : feeds.coins.status === "saved" ? `SAVED PRICES FROM ${priced}` : `AUTO-REFRESH 2 MIN · PRICES UPDATED ${priced}`;
+    const priceStatus = !feeds.coins.data ? "PRICES UNAVAILABLE" : feeds.coins.status === "saved" ? `SAVED PRICES FROM ${priced}` : `PRICES UPDATED ${priced}`;
     const historyLabel = feeds.history.data ? `, last ${feeds.history.data.length} days` : "";
     const sentimentLabel = feeds.sentiment.data ? `, last ${feeds.sentiment.data.history.length} days` : "";
     const providers = [...new Map(Object.values(feeds).filter(feed => feed.provider).map(feed => [feed.provider, feed.link])).entries()];
@@ -2954,32 +3011,40 @@ const sentinel = {
   },
 
   renderDashboard(data) {
-    const grid = document.getElementById('dashboardGrid');
-    State.uiEngines.forEach(eng => this.resizeObserver.unobserve(eng.container));
-    State.uiEngines =[]; grid.innerHTML = '';
-    
-    if (data.fear_and_greed) {
+    window.clearTimeout(this.pendingRender);
+    // Replacing cards stops a scroll that is in progress, so wait until the reader has stopped.
+    if (Date.now() - State.lastScroll < SCROLL_IDLE_MS) {
+      this.pendingRender = window.setTimeout(() => this.renderDashboard(State.rawJSON || data), SCROLL_IDLE_MS);
+      return;
+    }
+    this.keepPlace(() => this.drawDashboard(data));
+    this.syncLiveSourceButtons();
+  },
+
+  drawDashboard(data) {
+    if (data.fear_and_greed) this.drawCard("sentiment", [JSON.stringify(data.fear_and_greed)], () => {
       const fg = data.fear_and_greed, rText = fg.rating ? fg.rating.replace(/_/g, ' ') : 'UNKNOWN';
       let rateColor = 'var(--text)';
       if(rText.includes('fear')) rateColor = 'var(--error)';
       if(rText.includes('greed')) rateColor = 'var(--success)';
       if(rText === 'neutral') rateColor = 'var(--warning)';
 
-      grid.innerHTML += `
-        <div class="status-panel">
+      const card = document.createElement('div');
+      card.className = 'status-panel';
+      card.innerHTML = `
           <div><p>Master Sentiment Index</p><h1>${Math.round(fg.score)} <span style="font-size: 24px; color: var(--border-focus)">/ 100</span></h1><p style="color:${rateColor}; font-size: 14px;">${rText}</p></div>
           <div style="text-align: right; color:var(--text-muted); font-size:12px; font-family:var(--font-mono); line-height: 1.8;">
             <div style="color: #fff">HISTORICAL BASELINE</div>
             <div>1 Wk: <span style="color:#fff">${Math.round(fg.previous_1_week || 0)}</span> | 1 Mo: <span style="color:#fff">${Math.round(fg.previous_1_month || 0)}</span></div>
           </div>
-        </div>
       `;
-    }
+      this.placeCard("sentiment", card);
+    });
 
     const source = data.futures_source;
     const sourceStamp = source ? new Date(source.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
     const sourceMeta = source ? `${source.provider} · ${this.sourceDelayLabel(source)} · fetched ${sourceStamp}` : "";
-    this.renderEnergyStrip(grid, data, sourceMeta);
+    this.drawCard("energy", [source], () => this.renderEnergyStrip(data, sourceMeta));
     const configs =[
       { key: 'fear_and_greed_historical', title: "Fear & Greed Timeline", color: "#bf5af2", type: 'chart' },
       { key: 'market_momentum_sp500', title: "Market Momentum (S&P 500)", color: "#0a84ff", type: 'chart' },
@@ -3001,20 +3066,28 @@ const sentinel = {
 
     configs.forEach(config => {
       if (config.type === 'transmission') {
-        this.renderTransmissionMap(grid, data);
+        this.drawCard(config.key, [source, data.macro || State.macroData, JSON.stringify([data.fear_and_greed, data.market_volatility_vix])], () => this.renderTransmissionMap(data));
         return;
       }
       if (config.type === 'feed-board') {
-        this.renderFeedBoard(grid, config.key);
+        this.drawCard(config.key, [State.feedData[FEED_BOARDS[config.key].source]], () => this.renderFeedBoard(config.key));
         return;
       }
       const payload = config.type === 'macro' ? (data.macro || State.macroData) : data[config.key];
       if (config.type === 'macro') {
-        this.renderMacroDashboard(grid, payload);
+        this.drawCard(config.key, [payload], () => this.renderMacroDashboard(payload));
         return;
       }
       if (!payload) return;
+      // CNN and map data arrive as new objects on every request, so those are compared by value.
+      const inputs = config.type === 'congressional-board' ? [payload, data.committees || Network.committeeCache]
+        : config.type === 'chart' || (config.type === 'treemap' && !config.live) ? [JSON.stringify(payload)] : [payload, sourceMeta];
+      if (config.type === 'insider-board') inputs.length = 1;
+      this.drawCard(config.key, inputs, () => this.renderCard(config, payload, data, sourceMeta));
+    });
+  },
 
+  renderCard(config, payload, data, sourceMeta) {
       const card = document.createElement('div');
       card.className = `chart-card ${config.wide ? 'wide' : ''} ${config.type === 'quote' ? 'quote-card' : ''} ${['futures-board', 'insider-board', 'congressional-board'].includes(config.type) ? 'board-card' : ''} ${SECTION_GUIDES[config.key] ? 'has-guide' : ''}`;
 
@@ -3035,7 +3108,7 @@ const sentinel = {
             <div class="quote-meta">${this.escapeHTML(sourceMeta)}</div>
           </div>
         `;
-        grid.appendChild(card);
+        this.placeCard(config.key, card);
       }
       else if (config.type === 'futures-board') {
         const sections = FUTURES_CATEGORY_ORDER.map(category => {
@@ -3064,14 +3137,14 @@ const sentinel = {
           <div class="chart-header">
             <div>
               <div class="chart-title">${config.title}</div>
-              <div class="chart-rating">${this.escapeHTML(sourceMeta)} · auto-refresh 60 sec</div>
+              <div class="chart-rating">${this.escapeHTML(sourceMeta)}</div>
             </div>
             <div class="chart-value">${payload.length}</div>
           </div>
           ${this.sectionGuide(config.key)}
           <div class="futures-board">${sections}</div>
         `;
-        grid.appendChild(card);
+        this.placeCard(config.key, card);
       }
       else if (config.type === 'insider-board') {
         const sections = payload.sections.filter(section => Array.isArray(section.rows) && section.rows.length);
@@ -3126,7 +3199,7 @@ const sentinel = {
               <a href="${this.escapeHTML(sourceURL)}" target="_blank" rel="noopener noreferrer">View SEC Form 4 data source ↗</a>
             </div>
           </div>`;
-        grid.appendChild(card);
+        this.placeCard(config.key, card);
         const list = card.querySelector('.insider-list');
         const count = card.querySelector('[data-insider-count]');
         const sortSelect = card.querySelector('[data-insider-sort]');
@@ -3221,7 +3294,7 @@ const sentinel = {
               <a href="${this.escapeHTML(payload.source.url)}" target="_blank" rel="noopener noreferrer">View congressional data source ↗</a>
             </div>
           </div>`;
-        grid.appendChild(card);
+        this.placeCard(config.key, card);
         const tbody = card.querySelector('[data-congress-rows]');
         const pageLabel = card.querySelector('[data-page-label]');
         const search = card.querySelector('[data-congress-search]');
@@ -3285,7 +3358,7 @@ const sentinel = {
           ${this.sectionGuide(config.key)}
           <div class="canvas-wrapper" id="wrap_${config.key}"></div>
         `;
-        grid.appendChild(card);
+        this.placeCard(config.key, card);
         const wrapper = card.querySelector(`#wrap_${config.key}`);
         State.uiEngines.push(new ChartEngine(wrapper, pts, config.color));
         this.resizeObserver.observe(wrapper);
@@ -3301,13 +3374,11 @@ const sentinel = {
           ${this.sectionGuide(config.key)}
           <div class="treemap-wrapper" id="wrap_${config.key}"></div>
         `;
-        grid.appendChild(card);
+        this.placeCard(config.key, card);
         const wrapper = card.querySelector(`#wrap_${config.key}`);
         State.uiEngines.push(new TreemapEngine(wrapper, payload));
         this.resizeObserver.observe(wrapper);
       }
-    });
-    this.syncLiveSourceButtons();
   },
 
   exportData() {
