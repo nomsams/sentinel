@@ -5,11 +5,11 @@
       "https://en.wikipedia.org/wiki/List_of_United_States_House_of_Representatives_committees",
       "https://en.wikipedia.org/wiki/List_of_United_States_Senate_committees"
     ],
-    "fetchedAt": "2026-12-30T10:53:19.404Z",
+    "fetchedAt": "2026-12-31T02:49:12.092Z",
     "congress": 120,
     "committeeCount": 45,
     "memberCount": 626,
-    "assignmentCount": 1369,
+    "assignmentCount": 1359,
     "failedCommittees": [],
     "updateIntervalHours": 12
   },
@@ -90,6 +90,11 @@
         {
           "name": "Agriculture, Nutrition and Forestry",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -590,6 +595,11 @@
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -1220,11 +1230,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Rules and Administration",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Rules_and_Administration",
           "role": "Member"
@@ -1644,11 +1649,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Indian Affairs (Permanent Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Indian_Affairs",
           "role": "Vice Chair"
@@ -1950,7 +1950,7 @@
         {
           "name": "Foreign Relations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
+          "role": "Chair"
         },
         {
           "name": "Judiciary",
@@ -2031,11 +2031,16 @@
       "normalizedName": "chris pappas",
       "chamber": "senate",
       "state": "NH",
-      "memberUrl": "https://en.wikipedia.org/wiki/Chris_Pappas",
+      "memberUrl": "https://en.wikipedia.org/wiki/Chris_Pappas_(American_politician)",
       "committees": [
         {
           "name": "Banking, Housing and Urban Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -2722,11 +2727,6 @@
         {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
-          "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -4563,11 +4563,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "International Narcotics Control (Permanent Caucus)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Caucus_on_International_Narcotics_Control",
           "role": "Member"
@@ -4984,11 +4979,6 @@
           "name": "Ethics (Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Select_Committee_on_Ethics",
           "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Ranking Member"
         },
         {
           "name": "Small Business and Entrepreneurship",
@@ -5436,11 +5426,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Chair"
-        },
-        {
           "name": "Intelligence (Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Select_Committee_on_Intelligence",
           "role": "Member"
@@ -5663,11 +5648,6 @@
           "name": "Finance",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
           "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
         }
       ]
     },
@@ -5746,11 +5726,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Intelligence (Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Select_Committee_on_Intelligence",
           "role": "Member"
@@ -5785,11 +5760,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Small Business and Entrepreneurship",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Small_Business_and_Entrepreneurship",
           "role": "Member"
@@ -5806,6 +5776,11 @@
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -8531,11 +8506,6 @@
           "role": "Chair"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Judiciary",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_the_Judiciary",
           "role": "Member"
@@ -9290,11 +9260,6 @@
           "name": "Environment and Public Works",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Environment_and_Public_Works",
           "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
         }
       ]
     },
@@ -9450,11 +9415,6 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Rand_Paul",
       "committees": [
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Member"
@@ -9548,6 +9508,11 @@
         {
           "name": "Finance",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -9809,11 +9774,6 @@
         {
           "name": "Armed Services",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
-          "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -10289,6 +10249,11 @@
         {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -11068,11 +11033,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Indian Affairs (Permanent Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Indian_Affairs",
           "role": "Member"
@@ -11349,11 +11309,6 @@
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        },
-        {
           "name": "Veterans' Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Veterans'_Affairs",
           "role": "Member"
@@ -11414,11 +11369,6 @@
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
           "role": "Chair"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
         },
         {
           "name": "Judiciary",
