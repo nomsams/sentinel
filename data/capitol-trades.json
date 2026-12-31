@@ -3,8 +3,8 @@
     "provider": "Data from CapitolExposed",
     "url": "https://www.capitolexposed.com/trades",
     "upstream": "Official House and Senate disclosure records",
-    "fetchedAt": "2026-12-31T02:48:27.795Z",
-    "sourceUpdatedAt": "2026-12-31T02:48:32.887Z",
+    "fetchedAt": "2026-12-31T17:56:26.084Z",
+    "sourceUpdatedAt": "2026-12-31T17:56:31.959Z",
     "window": "90 days",
     "transactionTypes": [
       "buy",
@@ -6667,7 +6667,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/lucy-mcbath",
       "issuerUrl": "",
       "tradeUrl": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035402.pdf",
-      "sourcePage": 3
+      "sourcePage": 4
     },
     {
       "id": "tr-house-20035402-2029",
@@ -9292,7 +9292,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/jared-moskowitz",
       "issuerUrl": "",
       "tradeUrl": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037985.pdf",
-      "sourcePage": 4
+      "sourcePage": 5
     },
     {
       "id": "tr-house-20037985-18",
@@ -10692,7 +10692,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/thomas-h-kean-jr",
       "issuerUrl": "",
       "tradeUrl": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038047.pdf",
-      "sourcePage": 1
+      "sourcePage": 2
     },
     {
       "id": "tr-house-20038047-5",
@@ -11672,7 +11672,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/gilbert-ray-cisneros-jr",
       "issuerUrl": "",
       "tradeUrl": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20038026.pdf",
-      "sourcePage": 2
+      "sourcePage": 3
     },
     {
       "id": "tr-house-20038026-73",
@@ -17692,7 +17692,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/david-mccormick",
       "issuerUrl": "",
       "tradeUrl": "https://efdsearch.senate.gov/search/view/ptr/2c6aa6e3-1d8d-4ac5-a68a-f9b181eec9f1/",
-      "sourcePage": 5
+      "sourcePage": 6
     },
     {
       "id": "tr-senate-473e59b5f2162c19",
@@ -20702,7 +20702,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/richard-blumenthal",
       "issuerUrl": "",
       "tradeUrl": "https://efdsearch.senate.gov/search/view/ptr/9d3510cc-b11b-4777-a8a8-f0a58e886290/",
-      "sourcePage": 6
+      "sourcePage": 7
     },
     {
       "id": "tr-senate-1cf70123ac6a215e",
@@ -27772,7 +27772,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/gilbert-ray-cisneros-jr",
       "issuerUrl": "",
       "tradeUrl": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035788.pdf",
-      "sourcePage": 7
+      "sourcePage": 8
     },
     {
       "id": "tr-house-20035788-11",
@@ -29067,7 +29067,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/david-mccormick",
       "issuerUrl": "",
       "tradeUrl": "https://efdsearch.senate.gov/search/view/ptr/3ab689df-21ae-44c5-85ac-1f5e4bc8464d/",
-      "sourcePage": 8
+      "sourcePage": 9
     },
     {
       "id": "tr-senate-4712b3d74c84c4bc",
@@ -31307,7 +31307,7 @@
       "politicianUrl": "https://www.capitolexposed.com/members/kevin-hern",
       "issuerUrl": "",
       "tradeUrl": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035588.pdf",
-      "sourcePage": 9
+      "sourcePage": 10
     },
     {
       "id": "tr-house-20035635-4",
