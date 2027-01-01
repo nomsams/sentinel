@@ -5,11 +5,11 @@
       "https://en.wikipedia.org/wiki/List_of_United_States_House_of_Representatives_committees",
       "https://en.wikipedia.org/wiki/List_of_United_States_Senate_committees"
     ],
-    "fetchedAt": "2027-01-01T02:50:53.937Z",
-    "congress": 120,
-    "committeeCount": 45,
-    "memberCount": 626,
-    "assignmentCount": 1359,
+    "fetchedAt": "2027-01-01T18:18:53.544Z",
+    "congress": 119,
+    "committeeCount": 43,
+    "memberCount": 614,
+    "assignmentCount": 1328,
     "failedCommittees": [],
     "updateIntervalHours": 12
   },
@@ -24,20 +24,6 @@
         {
           "name": "Ways and Means",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Ways_and_Means",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "Abdul El-Sayed",
-      "normalizedName": "abdul el sayed",
-      "chamber": "senate",
-      "state": "MI",
-      "memberUrl": "https://en.wikipedia.org/wiki/Abdul_El-Sayed",
-      "committees": [
-        {
-          "name": "Banking, Housing and Urban Affairs",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         }
       ]
@@ -81,36 +67,12 @@
       ]
     },
     {
-      "name": "Adam Hamilton",
-      "normalizedName": "adam hamilton",
-      "chamber": "senate",
-      "state": "KS",
-      "memberUrl": "https://en.wikipedia.org/wiki/Adam_Hamilton",
-      "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Member"
-        }
-      ]
-    },
-    {
       "name": "Adam Schiff",
       "normalizedName": "adam schiff",
       "chamber": "senate",
       "state": "CA",
       "memberUrl": "https://en.wikipedia.org/wiki/Adam_Schiff",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
         {
           "name": "Environment and Public Works",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Environment_and_Public_Works",
@@ -258,11 +220,6 @@
       "state": "CA",
       "memberUrl": "https://en.wikipedia.org/wiki/Alex_Padilla",
       "committees": [
-        {
-          "name": "Appropriations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
-          "role": "Member"
-        },
         {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
@@ -593,13 +550,13 @@
           "role": "Member"
         },
         {
-          "name": "Commerce, Science and Transportation",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
+          "name": "Banking, Housing and Urban Affairs",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         },
         {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "name": "Commerce, Science and Transportation",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
           "role": "Member"
         },
         {
@@ -643,11 +600,6 @@
         {
           "name": "Aging (Special)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Special_Committee_on_Aging",
-          "role": "Member"
-        },
-        {
-          "name": "Armed Services",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
           "role": "Member"
         },
         {
@@ -1033,18 +985,8 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Ben_Ray_Luj%C3%A1n",
       "committees": [
         {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
           "role": "Member"
         },
         {
@@ -1115,11 +1057,6 @@
           "role": "Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Ranking Member"
@@ -1177,11 +1114,6 @@
           "role": "Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Chair"
@@ -1227,6 +1159,11 @@
         {
           "name": "Banking, Housing and Urban Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -1649,6 +1586,11 @@
           "role": "Member"
         },
         {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Member"
+        },
+        {
           "name": "Indian Affairs (Permanent Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Indian_Affairs",
           "role": "Vice Chair"
@@ -1857,11 +1799,6 @@
           "role": "Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Indian Affairs (Permanent Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Indian_Affairs",
           "role": "Member"
@@ -1950,7 +1887,7 @@
         {
           "name": "Foreign Relations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
-          "role": "Chair"
+          "role": "Member"
         },
         {
           "name": "Judiciary",
@@ -2022,25 +1959,6 @@
         {
           "name": "Veterans' Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Veterans'_Affairs",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "Chris Pappas",
-      "normalizedName": "chris pappas",
-      "chamber": "senate",
-      "state": "NH",
-      "memberUrl": "https://en.wikipedia.org/wiki/Chris_Pappas_(American_politician)",
-      "committees": [
-        {
-          "name": "Banking, Housing and Urban Affairs",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
-          "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -2167,16 +2085,6 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Chuck_Grassley",
       "committees": [
         {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "International Narcotics Control (Permanent Caucus)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Caucus_on_International_Narcotics_Control",
           "role": "Member"
@@ -2261,6 +2169,11 @@
       "state": "MS",
       "memberUrl": "https://en.wikipedia.org/wiki/Cindy_Hyde-Smith",
       "committees": [
+        {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
         {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
@@ -2380,11 +2293,6 @@
       "state": "NJ",
       "memberUrl": "https://en.wikipedia.org/wiki/Cory_Booker",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
         {
           "name": "Foreign Relations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
@@ -2567,6 +2475,11 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Dan_Sullivan_(U.S._senator)",
       "committees": [
         {
+          "name": "Armed Services",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
+          "role": "Member"
+        },
+        {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
           "role": "Member"
@@ -2653,6 +2566,11 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Darline_Graham",
       "committees": [
         {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
+        {
           "name": "Environment and Public Works",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Environment_and_Public_Works",
           "role": "Member"
@@ -2727,6 +2645,11 @@
         {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -2927,11 +2850,6 @@
       "state": "NE",
       "memberUrl": "https://en.wikipedia.org/wiki/Deb_Fischer",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
         {
           "name": "Appropriations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
@@ -3198,6 +3116,11 @@
       "state": "IL",
       "memberUrl": "https://en.wikipedia.org/wiki/Dick_Durbin",
       "committees": [
+        {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
         {
           "name": "Judiciary",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_the_Judiciary",
@@ -3498,11 +3421,6 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Elissa_Slotkin",
       "committees": [
         {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
           "name": "Armed Services",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
           "role": "Member"
@@ -3539,12 +3457,7 @@
         {
           "name": "Banking, Housing and Urban Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
-          "role": "Chair"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
+          "role": "Ranking Member"
         }
       ]
     },
@@ -3944,6 +3857,16 @@
       "state": "MI",
       "memberUrl": "https://en.wikipedia.org/wiki/Gary_Peters",
       "committees": [
+        {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
+        {
+          "name": "Armed Services",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
+          "role": "Member"
+        },
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
@@ -4526,7 +4449,7 @@
         {
           "name": "Armed Services",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
-          "role": "Chair"
+          "role": "Ranking Member"
         },
         {
           "name": "Banking, Housing and Urban Affairs",
@@ -4548,11 +4471,6 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Jacky_Rosen",
       "committees": [
         {
-          "name": "Appropriations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
-          "role": "Member"
-        },
-        {
           "name": "Armed Services",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
           "role": "Member"
@@ -4560,6 +4478,11 @@
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -4682,11 +4605,6 @@
           "role": "Chair"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Homeland Security and Governmental Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Homeland_Security_and_Governmental_Affairs",
           "role": "Member"
@@ -4723,25 +4641,6 @@
         {
           "name": "Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Natural_Resources",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "James Talarico",
-      "normalizedName": "james talarico",
-      "chamber": "senate",
-      "state": "TX",
-      "memberUrl": "https://en.wikipedia.org/wiki/James_Talarico",
-      "committees": [
-        {
-          "name": "Armed Services",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
-          "role": "Member"
-        },
-        {
-          "name": "Banking, Housing and Urban Affairs",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         }
       ]
@@ -4976,9 +4875,24 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Jeanne_Shaheen",
       "committees": [
         {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
+        {
+          "name": "Armed Services",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
+          "role": "Member"
+        },
+        {
           "name": "Ethics (Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Select_Committee_on_Ethics",
           "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Ranking Member"
         },
         {
           "name": "Small Business and Entrepreneurship",
@@ -5161,11 +5075,6 @@
       "state": "KS",
       "memberUrl": "https://en.wikipedia.org/wiki/Jerry_Moran",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
         {
           "name": "Appropriations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
@@ -5373,11 +5282,6 @@
           "role": "Member"
         },
         {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
           "role": "Member"
@@ -5424,6 +5328,11 @@
           "name": "Ethics (Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Select_Committee_on_Ethics",
           "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Chair"
         },
         {
           "name": "Intelligence (Select)",
@@ -5645,8 +5554,8 @@
           "role": "Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -5658,11 +5567,6 @@
       "state": "AR",
       "memberUrl": "https://en.wikipedia.org/wiki/John_Boozman",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Ranking Member"
-        },
         {
           "name": "Appropriations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
@@ -5721,8 +5625,8 @@
       "memberUrl": "https://en.wikipedia.org/wiki/John_Cornyn",
       "committees": [
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -5760,6 +5664,11 @@
           "role": "Member"
         },
         {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Member"
+        },
+        {
           "name": "Small Business and Entrepreneurship",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Small_Business_and_Entrepreneurship",
           "role": "Member"
@@ -5776,11 +5685,6 @@
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
-          "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -5845,11 +5749,6 @@
       "state": "ND",
       "memberUrl": "https://en.wikipedia.org/wiki/John_Hoeven",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
         {
           "name": "Appropriations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
@@ -6022,18 +5921,8 @@
       "memberUrl": "https://en.wikipedia.org/wiki/John_Thune",
       "committees": [
         {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
           "role": "Member"
         },
         {
@@ -6072,6 +5961,11 @@
         {
           "name": "Aging (Special)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Special_Committee_on_Aging",
+          "role": "Member"
+        },
+        {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
           "role": "Member"
         },
         {
@@ -6141,6 +6035,11 @@
       "state": "IA",
       "memberUrl": "https://en.wikipedia.org/wiki/Joni_Ernst",
       "committees": [
+        {
+          "name": "Armed Services",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
+          "role": "Member"
+        },
         {
           "name": "Homeland Security and Governmental Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Homeland_Security_and_Governmental_Affairs",
@@ -6268,20 +6167,6 @@
         {
           "name": "Science, Space and Technology",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Science%2C_Space%2C_and_Technology",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "Josh Turek",
-      "normalizedName": "josh turek",
-      "chamber": "senate",
-      "state": "IA",
-      "memberUrl": "https://en.wikipedia.org/wiki/Josh_Turek",
-      "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
           "role": "Member"
         }
       ]
@@ -6553,20 +6438,6 @@
         {
           "name": "Veterans' Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Veterans'_Affairs",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "Kelly Morrison",
-      "normalizedName": "kelly morrison",
-      "chamber": "senate",
-      "state": "MN",
-      "memberUrl": "https://en.wikipedia.org/wiki/Kelly_Morrison",
-      "committees": [
-        {
-          "name": "Armed Services",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
           "role": "Member"
         }
       ]
@@ -6978,6 +6849,11 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Lindsey_Graham",
       "committees": [
         {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
+        {
           "name": "Environment and Public Works",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Environment_and_Public_Works",
           "role": "Member"
@@ -6996,6 +6872,11 @@
       "state": "DE",
       "memberUrl": "https://en.wikipedia.org/wiki/Lisa_Blunt_Rochester",
       "committees": [
+        {
+          "name": "Banking, Housing and Urban Affairs",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
+          "role": "Member"
+        },
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
@@ -7282,11 +7163,6 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Maggie_Hassan",
       "committees": [
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Member"
@@ -7370,11 +7246,6 @@
         {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
           "role": "Member"
         },
         {
@@ -7758,11 +7629,6 @@
           "role": "Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Intelligence (Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Select_Committee_on_Intelligence",
           "role": "Vice Chair"
@@ -7795,6 +7661,11 @@
       "state": "OK",
       "memberUrl": "https://en.wikipedia.org/wiki/Markwayne_Mullin",
       "committees": [
+        {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
         {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
@@ -7836,11 +7707,6 @@
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
           "role": "Member"
         },
         {
@@ -7946,20 +7812,6 @@
         {
           "name": "House Administration",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_House_Administration",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "Mary Peltola",
-      "normalizedName": "mary peltola",
-      "chamber": "senate",
-      "state": "AK",
-      "memberUrl": "https://en.wikipedia.org/wiki/Mary_Peltola",
-      "committees": [
-        {
-          "name": "Appropriations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
           "role": "Member"
         }
       ]
@@ -8148,16 +8000,6 @@
       "state": "CO",
       "memberUrl": "https://en.wikipedia.org/wiki/Michael_Bennet",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
         {
           "name": "Intelligence (Select)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Select_Committee_on_Intelligence",
@@ -8348,11 +8190,6 @@
           "name": "Banking, Housing and Urban Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Chair"
         }
       ]
     },
@@ -8504,6 +8341,11 @@
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
           "role": "Chair"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Member"
         },
         {
           "name": "Judiciary",
@@ -8666,6 +8508,11 @@
       "state": "KY",
       "memberUrl": "https://en.wikipedia.org/wiki/Mitch_McConnell",
       "committees": [
+        {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Member"
+        },
         {
           "name": "Rules and Administration",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Rules_and_Administration",
@@ -9159,7 +9006,7 @@
         {
           "name": "Appropriations",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
-          "role": "Chair"
+          "role": "Vice Chair"
         },
         {
           "name": "Health, Education, Labor and Pensions",
@@ -9212,25 +9059,6 @@
       ]
     },
     {
-      "name": "Peggy Flanagan",
-      "normalizedName": "peggy flanagan",
-      "chamber": "senate",
-      "state": "MN",
-      "memberUrl": "https://en.wikipedia.org/wiki/Peggy_Flanagan",
-      "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
-          "name": "Banking, Housing and Urban Affairs",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
-          "role": "Member"
-        }
-      ]
-    },
-    {
       "name": "Pete Aguilar",
       "normalizedName": "pete aguilar",
       "chamber": "house",
@@ -9259,6 +9087,11 @@
         {
           "name": "Environment and Public Works",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Environment_and_Public_Works",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         }
       ]
@@ -9313,16 +9146,6 @@
       "state": "VT",
       "memberUrl": "https://en.wikipedia.org/wiki/Peter_Welch",
       "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
         {
           "name": "Judiciary",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_the_Judiciary",
@@ -9415,6 +9238,11 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Rand_Paul",
       "committees": [
         {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Member"
+        },
+        {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Member"
@@ -9501,18 +9329,8 @@
           "role": "Member"
         },
         {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "name": "Banking, Housing and Urban Affairs",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         }
       ]
@@ -9777,6 +9595,11 @@
           "role": "Member"
         },
         {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Member"
+        },
+        {
           "name": "Homeland Security and Governmental Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Homeland_Security_and_Governmental_Affairs",
           "role": "Member"
@@ -9990,11 +9813,6 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Roger_Marshall",
       "committees": [
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Member"
@@ -10011,7 +9829,7 @@
         {
           "name": "Armed Services",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
-          "role": "Ranking Member"
+          "role": "Chair"
         },
         {
           "name": "Commerce, Science and Transportation",
@@ -10114,11 +9932,6 @@
           "role": "Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "Homeland Security and Governmental Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Homeland_Security_and_Governmental_Affairs",
           "role": "Member"
@@ -10136,11 +9949,6 @@
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
           "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Ranking Member"
         },
         {
           "name": "Intelligence (Select)",
@@ -10221,20 +10029,6 @@
       ]
     },
     {
-      "name": "Roy Cooper",
-      "normalizedName": "roy cooper",
-      "chamber": "senate",
-      "state": "NC",
-      "memberUrl": "https://en.wikipedia.org/wiki/Roy_Cooper",
-      "committees": [
-        {
-          "name": "Armed Services",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
-          "role": "Member"
-        }
-      ]
-    },
-    {
       "name": "Ruben Gallego",
       "normalizedName": "ruben gallego",
       "chamber": "senate",
@@ -10249,11 +10043,6 @@
         {
           "name": "Energy and Natural Resources",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Energy_and_Natural_Resources",
-          "role": "Member"
-        },
-        {
-          "name": "Foreign Relations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -10511,25 +10300,6 @@
       ]
     },
     {
-      "name": "Scott Colom",
-      "normalizedName": "scott colom",
-      "chamber": "senate",
-      "state": "MS",
-      "memberUrl": "https://en.wikipedia.org/wiki/Scott_Colom",
-      "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Member"
-        },
-        {
-          "name": "Appropriations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
-          "role": "Member"
-        }
-      ]
-    },
-    {
       "name": "Scott DesJarlais",
       "normalizedName": "scott desjarlais",
       "chamber": "house",
@@ -10765,11 +10535,6 @@
           "role": "Ranking Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
-        },
-        {
           "name": "International Narcotics Control (Permanent Caucus)",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Caucus_on_International_Narcotics_Control",
           "role": "Member"
@@ -10830,25 +10595,6 @@
         {
           "name": "Science, Space and Technology",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Science%2C_Space%2C_and_Technology",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "Sherrod Brown",
-      "normalizedName": "sherrod brown",
-      "chamber": "senate",
-      "state": "OH",
-      "memberUrl": "https://en.wikipedia.org/wiki/Sherrod_Brown",
-      "committees": [
-        {
-          "name": "Agriculture, Nutrition and Forestry",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Agriculture%2C_Nutrition%2C_and_Forestry",
-          "role": "Chair"
-        },
-        {
-          "name": "Banking, Housing and Urban Affairs",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         }
       ]
@@ -11028,8 +10774,8 @@
           "role": "Member"
         },
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -11127,6 +10873,11 @@
       "state": "ME",
       "memberUrl": "https://en.wikipedia.org/wiki/Susan_Collins_(politician)",
       "committees": [
+        {
+          "name": "Appropriations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
+          "role": "Chair"
+        },
         {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
@@ -11294,11 +11045,6 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Tammy_Duckworth",
       "committees": [
         {
-          "name": "Appropriations",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Appropriations",
-          "role": "Member"
-        },
-        {
           "name": "Armed Services",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
           "role": "Member"
@@ -11306,6 +11052,11 @@
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
+          "role": "Member"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
           "role": "Member"
         },
         {
@@ -11369,6 +11120,11 @@
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
           "role": "Chair"
+        },
+        {
+          "name": "Foreign Relations",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Foreign_Relations",
+          "role": "Member"
         },
         {
           "name": "Judiciary",
@@ -11461,8 +11217,8 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Thom_Tillis",
       "committees": [
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
+          "name": "Banking, Housing and Urban Affairs",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         },
         {
@@ -11611,12 +11367,7 @@
         {
           "name": "Banking, Housing and Urban Affairs",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
-          "role": "Ranking Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
-          "role": "Member"
+          "role": "Chair"
         },
         {
           "name": "Health, Education, Labor and Pensions",
@@ -11681,8 +11432,8 @@
       "memberUrl": "https://en.wikipedia.org/wiki/Tina_Smith",
       "committees": [
         {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
+          "name": "Banking, Housing and Urban Affairs",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         },
         {
@@ -11702,11 +11453,6 @@
         {
           "name": "Commerce, Science and Transportation",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Commerce%2C_Science%2C_and_Transportation",
-          "role": "Member"
-        },
-        {
-          "name": "Finance",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Finance",
           "role": "Member"
         },
         {
@@ -11895,6 +11641,11 @@
           "role": "Member"
         },
         {
+          "name": "Armed Services",
+          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Armed_Services",
+          "role": "Member"
+        },
+        {
           "name": "Health, Education, Labor and Pensions",
           "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Health%2C_Education%2C_Labor_and_Pensions",
           "role": "Member"
@@ -12045,20 +11796,6 @@
         {
           "name": "Small Business",
           "url": "https://en.wikipedia.org/wiki/United_States_House_Committee_on_Small_Business",
-          "role": "Member"
-        }
-      ]
-    },
-    {
-      "name": "Troy Jackson",
-      "normalizedName": "troy jackson",
-      "chamber": "senate",
-      "state": "ME",
-      "memberUrl": "https://en.wikipedia.org/wiki/Troy_Jackson",
-      "committees": [
-        {
-          "name": "Banking, Housing and Urban Affairs",
-          "url": "https://en.wikipedia.org/wiki/United_States_Senate_Committee_on_Banking%2C_Housing%2C_and_Urban_Affairs",
           "role": "Member"
         }
       ]
